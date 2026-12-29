@@ -40,6 +40,7 @@ function makeWoodTileTexture(){
 const woodTexture=makeWoodTileTexture();
 const floorTop=new THREE.Mesh(new THREE.PlaneGeometry(24,20),new THREE.MeshStandardMaterial({map:woodTexture,roughness:.94}));
 floorTop.rotation.x=-Math.PI/2;floorTop.position.y=-.065;floorTop.receiveShadow=true;scene.add(floorTop);
+const outsideGround=new THREE.Mesh(new THREE.PlaneGeometry(42,38),mat(0x75b66b));outsideGround.rotation.x=-Math.PI/2;outsideGround.position.y=-.37;outsideGround.receiveShadow=true;scene.add(outsideGround);
 function makeWall(x,z,w,d,h=2.5){addBox(scene,w,h,d,materials.wall,x,h/2-.1,z,false);}
 // warehouse perimeter with a broad open front
 makeWall(0,-9.5,24,.35,3);makeWall(-11.8,0,.35,19,3);makeWall(11.8,0,.35,19,3);
