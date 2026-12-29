@@ -42,8 +42,8 @@ jobs:
       - name: Publish direct APK download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: One More Upgrade v1.0.${{ github.run_number }}
+          tag_name: v2.0.${{ github.run_number }}
+          name: One More Upgrade v2.0.${{ github.run_number }}
           body: Installable Android debug APK built by GitHub Actions.
           files: app/build/outputs/apk/debug/app-debug.apk
           fail_on_unmatched_files: true
