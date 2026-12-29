@@ -248,9 +248,9 @@ for(let i=0;i<3;i++)addCustomer();
 function interact(){}
 el('interact')?.remove();
 const nameInput=el('player-name');
-if(nameInput){nameInput.value=playerName;nameInput.addEventListener('input',()=>{playerName=nameInput.value.trim().slice(0,18);try{localStorage.setItem(NAME_KEY,playerName);}catch{}});}
+if(nameInput){nameInput.value=playerName;const welcome=el('welcome-name');if(welcome&&playerName)welcome.textContent='WELCOME BACK, '+playerName.toUpperCase();nameInput.addEventListener('input',()=>{playerName=nameInput.value.trim().slice(0,18);if(welcome)welcome.textContent=playerName?'WELCOME, '+playerName.toUpperCase():'YOUR STORE IS WAITING';try{localStorage.setItem(NAME_KEY,playerName);}catch{}});}
 const music=el('bg-music'),musicButton=el('music-toggle');
-let musicOn=true;
+let musicOn=true;if(music)music.volume=.22;
 function updateMusicButton(){if(musicButton){musicButton.textContent=musicOn?'MUSIC ON':'MUSIC OFF';musicButton.setAttribute('aria-pressed',String(musicOn));}}
 musicButton?.addEventListener('click',async()=>{musicOn=!musicOn;if(music){if(musicOn){try{await music.play();}catch{}}else music.pause();}updateMusicButton();});
 updateMusicButton();
