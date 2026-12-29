@@ -10,3 +10,32 @@
 /* Richer, brighter toy-store palette and one-thumb right-side steering. */
 #joystick{margin-left:auto;margin-right:2px;touch-action:none}.bottom-ui .right-controls{margin-right:auto}.cash-bill{vertical-align:middle}
 @media(min-width:700px){#joystick{margin-right:8px}}
+
+/* Welcoming title screen: slow, restrained motion, not a distracting video loop. */
+.start-screen{overflow:hidden;background:linear-gradient(145deg,#c8eee0 0%,#e8f3d8 48%,#f9d9b9 100%);isolation:isolate}
+.start-screen:before{content:"";position:absolute;inset:-30%;z-index:-1;background:radial-gradient(ellipse at 18% 22%,#fff8d5b8 0 8%,transparent 28%),radial-gradient(ellipse at 83% 78%,#f8a98a55 0 10%,transparent 30%),radial-gradient(ellipse at 70% 15%,#8bd9c477 0 7%,transparent 25%);animation:background-drift 18s ease-in-out infinite alternate}
+@keyframes background-drift{from{transform:translate3d(-2%,1%,0) rotate(-2deg) scale(1)}to{transform:translate3d(2%,-1%,0) rotate(3deg) scale(1.08)}}
+.ambient-orb{position:absolute;border-radius:50%;filter:blur(1px);opacity:.55;z-index:-1;animation:orb-float 7s ease-in-out infinite}
+.orb-one{width:78px;height:78px;left:8%;top:17%;background:#f7c56f}.orb-two{width:46px;height:46px;right:12%;top:22%;background:#79cdb0;animation-delay:-2.4s}.orb-three{width:62px;height:62px;right:9%;bottom:13%;background:#f3a18b;animation-delay:-4.2s}
+@keyframes orb-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-17px) rotate(12deg)}}
+.start-card{position:relative;z-index:1;gap:12px;animation:card-arrive .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes card-arrive{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.game-title{animation:title-float 4.5s ease-in-out infinite;letter-spacing:.075em}
+@keyframes title-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.brand-mark{position:relative;width:86px;height:65px;margin:0 auto 1px;filter:drop-shadow(0 5px 2px #688b7040);animation:mark-bob 3.6s ease-in-out infinite}
+@keyframes mark-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+.brand-box{position:absolute;width:27px;height:25px;border:2px solid #fff3d9;border-radius:6px;background:linear-gradient(145deg,#e9ad60,#c98243);box-shadow:inset 0 3px #f9d39a}
+.box-one{left:14px;top:9px;transform:rotate(-8deg)}.box-two{left:42px;top:7px;transform:rotate(7deg)}.box-three{left:28px;top:29px;transform:rotate(2deg)}
+.brand-cart{position:absolute;left:7px;right:7px;bottom:2px;height:17px;border:4px solid #42ad78;border-top:0;border-radius:0 0 12px 12px;transform:skewX(-8deg)}
+.brand-cart:before,.brand-cart:after{content:"";position:absolute;bottom:-9px;width:9px;height:9px;border-radius:50%;background:#416b5a;border:2px solid #fff}.brand-cart:before{left:5px}.brand-cart:after{right:5px}
+.welcome-name{font-size:11px;font-weight:1000;letter-spacing:.12em;color:#628b79;text-align:center;min-height:14px}
+.name-label{font-size:9px;font-weight:900;letter-spacing:.11em;color:#8b9a83;margin-top:2px}
+.player-name{width:100%;border:2px solid #d9e9d7;background:#ffffffd9;border-radius:13px;padding:12px 14px;text-align:center;color:#38515a;font:700 14px system-ui,sans-serif;outline:none;touch-action:manipulation}
+.player-name:focus{border-color:#72c99a;box-shadow:0 0 0 3px #72c99a28}
+.home-stats{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.home-stats .home-level,.home-stats .home-cash{margin:0}
+.home-cash{padding:8px 14px;font-size:17px}
+.music-toggle{border:0;background:transparent;color:#729185;font:900 9px system-ui,sans-serif;letter-spacing:.13em;padding:7px 12px;touch-action:manipulation}
+.music-toggle:active{transform:scale(.97)}
+.music-credit{position:absolute;z-index:11;bottom:5px;left:0;right:0;text-align:center;color:#53786a;font-size:8px;opacity:.65;pointer-events:none}
+@media(max-height:650px){.start-card{gap:8px;padding:16px 20px}.brand-mark{transform:scale(.8);margin:-4px auto}.game-title{font-size:25px}.player-name{padding:9px 12px}}
