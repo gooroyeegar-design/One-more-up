@@ -184,8 +184,19 @@ function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
 // Customers form a 3D queue. Floating patience meters turn from green to
 // amber to red; customers leave when they have waited too long.
 const customerQueue=[];
-const customerPalette=[0xf49b82,0x8dbbe2,0xb69bdc,0xf0c66f,0x82c6a3,0xe58db1];
-const customerShirts=[0x78b9aa,0xf0a17e,0x8ca9df,0xe6b96f,0xc39ad8,0x8fc58b];
+const customerPalette=[0xf1b88e,0x9e674d,0xf0c7a2,0x8b5947,0xf2c3a0,0xc98563,0xe0a77d,0x9c6b54];
+const customerShirts=[0x78b9aa,0xf0a17e,0x8ca9df,0xe6b96f,0xc39ad8,0x8fc58b,0xe48da8,0x7bb8d0];
+const customerOrders=[
+ {boxes:2,item:'cereal boxes',short:'2 CEREAL BOXES',dialogue:'Could I get two cereal boxes, please?'},
+ {boxes:3,item:'snack boxes',short:'3 SNACK BOXES',dialogue:'Three snack boxes, please. My kids are waiting!'},
+ {boxes:4,item:'juice cartons',short:'4 JUICE CARTONS',dialogue:'I need four juice cartons, please.'},
+ {boxes:5,item:'grocery boxes',short:'5 GROCERY BOXES',dialogue:'Could you bring me five grocery boxes?'},
+ {boxes:2,item:'cookie boxes',short:'2 COOKIE BOXES',dialogue:'Just two cookie boxes for me, please.'},
+ {boxes:3,item:'milk cartons',short:'3 MILK CARTONS',dialogue:'May I have three milk cartons, please?'},
+ {boxes:4,item:'toy boxes',short:'4 TOY BOXES',dialogue:'Four toy boxes, please. They are a gift!'},
+ {boxes:5,item:'homeware boxes',short:'5 HOMEWARE BOXES',dialogue:'I need five homeware boxes today, please.'}
+];
+let customerSerial=0;
 function makePatienceMeter(){
  const c=document.createElement('canvas');c.width=256;c.height=88;const ctx=c.getContext('2d');
  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
@@ -203,23 +214,22 @@ function paintPatience(customer){
  else{ctx.beginPath();ctx.arc(27,42,2,0,Math.PI*2);ctx.arc(41,42,2,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.beginPath();ctx.arc(34,47,7,0,Math.PI);ctx.stroke();}
  tex.needsUpdate=true;
 }
-function createCustomer(index){
- const g=new THREE.Group();
- const skin=mat(customerPalette[index%customerPalette.length]),top=mat(customerShirts[index%customerShirts.length]),bottom=mat([0x627b9c,0x806b9d,0x637f70,0x9a765f][index%4]);
+function createCustomer(serial){
+ const index=serial%customerPalette.length,g=new THREE.Group();
+ const skin=mat(customerPalette[index]),top=mat(customerShirts[index]),bottom=mat([0x627b9c,0x806b9d,0x637f70,0x9a765f,0x657d9b,0x8c6e87,0x6d7e69,0x826c5a][index]);
  capsule(g,.19,.28,top,0,.88,0);
  const head=new THREE.Mesh(new THREE.SphereGeometry(.19,20,16),skin);head.position.y=1.34;head.castShadow=true;g.add(head);
- const hair=new THREE.Mesh(new THREE.SphereGeometry(.2,18,12,0,Math.PI*2,0,Math.PI*.48),mat([0x674b3e,0x493c35,0x815c45,0x4a414e][index%4]));hair.position.y=1.43;g.add(hair);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.2,20,14,0,Math.PI*2,0,Math.PI*.52),mat([0x674b3e,0x493c35,0x815c45,0x4a414e,0x2e2928,0x704b38,0xaaa29a,0x3e2e2a][index]));hair.position.y=1.43;g.add(hair);
  const eyes=mat(0x3a4143);for(const x of [-.065,.065]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.018,8,8),eyes);eye.position.set(x,1.35,.17);g.add(eye);}
  for(const x of [-.09,.09]){capsule(g,.065,.19,bottom,x,.35,0);capsule(g,.07,.1,shoe,x,.12,.04);}
  for(const x of [-.25,.25])capsule(g,.065,.25,top,x,.88,0);
  const meter=makePatienceMeter();g.add(meter.mesh);
- g.position.set(9.25,0,-2.5+index*1.12);g.rotation.y=-Math.PI/2;scene.add(g);
- const customer={group:g,meter,wait:0,angry:false,seed:index,homeZ:.2+index*1.18};
- g.userData.customer=customer;
- paintPatience(customer);return customer;
+ g.position.set(9.25,0,-2.5+customerQueue.length*1.12);g.rotation.y=-Math.PI/2;scene.add(g);
+ const customer={group:g,meter,wait:0,angry:false,seed:serial,order:customerOrders[serial%customerOrders.length],homeZ:.2+customerQueue.length*1.18};
+ g.userData.customer=customer;paintPatience(customer);return customer;
 }
 function layoutCustomers(){customerQueue.forEach((c,i)=>{c.homeZ=-2.5+i*1.12;});}
-function addCustomer(){if(customerQueue.length>=5)return;const c=createCustomer((customerQueue.length+Math.floor(totalDelivered/3))%customerPalette.length);customerQueue.push(c);layoutCustomers();}
+function addCustomer(){if(customerQueue.length>=5)return;const c=createCustomer(customerSerial++);customerQueue.push(c);layoutCustomers();}
 function removeCustomer(c){scene.remove(c.group);c.meter.tex.dispose();c.meter.mesh.material.dispose();c.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material)&&o.material!==c.meter.mesh.material)o.material.dispose();});}
 function updateCustomers(dt,now){
  customerSpawnTimer+=dt;
@@ -235,10 +245,12 @@ function updateCustomers(dt,now){
 }
 function serveCustomers(dt){
  const atCounter=distance(player.position,buyer.position)<3.25;
- if(!atCounter||carried<=0||customerQueue.length===0||selectedCustomer){serveAccumulator=0;return;}
+ if(!atCounter||customerQueue.length===0||selectedCustomer){serveAccumulator=0;return;}
+ const customer=customerQueue[0],required=customer.order.boxes;
+ if(carried<required){serveAccumulator=0;return;}
  serveAccumulator+=dt;if(serveAccumulator<.72)return;serveAccumulator=0;
- const customer=customerQueue.shift(),amount=Math.min(3,carried),earned=amount*18;
- carried-=amount;totalDelivered+=amount;refreshStack();removeCustomer(customer);layoutCustomers();
+ const amount=required,earned=amount*18;
+ carried-=amount;totalDelivered+=amount;refreshStack();removeCustomer(customer);customerQueue.shift();layoutCustomers();
  makeCashPile(earned,cashPiles.length);renderHud();renderUpgrades();saveGame();
 }
 for(let i=0;i<3;i++)addCustomer();
@@ -248,29 +260,38 @@ let selectedCustomer=null,buyerPreviewRenderer=null,buyerPreviewScene=null,buyer
 const buyerPanel=el('buyer-panel'),buyerDialogue=el('buyer-dialogue'),buyerOrder=el('buyer-order');
 function buildBuyerPreview(customer){
  const host=el('buyer-avatar');if(!host)return;
- const seed=Math.abs(Number(customer.seed)||0)%6;
  const profiles=[
-  {skin:'#f1bd91',hair:'#704536',shirt:'#f07862',style:'long',age:'adult'},
-  {skin:'#d99a70',hair:'#352b28',shirt:'#68b9d7',style:'short',age:'adult'},
-  {skin:'#f0c7a2',hair:'#d0a36b',shirt:'#8dbea0',style:'wave',age:'senior'},
-  {skin:'#9b6047',hair:'#211d1d',shirt:'#e69a59',style:'curl',age:'adult'},
-  {skin:'#f4c9a9',hair:'#6b493c',shirt:'#9b8bd0',style:'bob',age:'young'},
-  {skin:'#c8845e',hair:'#49342e',shirt:'#e17b92',style:'curl',age:'senior'}
+  {skin:'#f1bd91',hair:'#704536',shirt:'#f07862',style:'ponytail',age:'adult',gender:'woman',glasses:false,beard:false},
+  {skin:'#d99a70',hair:'#352b28',shirt:'#68b9d7',style:'short',age:'adult',gender:'man',glasses:false,beard:true},
+  {skin:'#f0c7a2',hair:'#aaa29a',shirt:'#8dbea0',style:'soft',age:'senior',gender:'woman',glasses:true,beard:false},
+  {skin:'#9b6047',hair:'#211d1d',shirt:'#e69a59',style:'curl',age:'adult',gender:'man',glasses:false,beard:true},
+  {skin:'#f4c9a9',hair:'#6b493c',shirt:'#9b8bd0',style:'bob',age:'young',gender:'woman',glasses:false,beard:false},
+  {skin:'#c8845e',hair:'#49342e',shirt:'#e17b92',style:'braid',age:'senior',gender:'woman',glasses:true,beard:false},
+  {skin:'#edbd98',hair:'#2f2926',shirt:'#7bb8d0',style:'fade',age:'young',gender:'man',glasses:false,beard:false},
+  {skin:'#b87859',hair:'#40302b',shirt:'#e0b66e',style:'bun',age:'adult',gender:'woman',glasses:false,beard:false}
  ];
- const p=profiles[seed];
- const hair=p.style==='long'?'M42 91 Q25 18 100 16 Q176 16 158 104 L146 155 L55 155Z':
-  p.style==='short'?'M43 80 Q40 18 100 16 Q160 18 158 82 L143 68 Q100 42 57 72Z':
-  p.style==='wave'?'M39 89 Q22 25 85 18 Q157 5 164 80 L151 98 Q144 54 117 48 Q76 68 53 104Z':
-  p.style==='curl'?'M42 91 Q22 58 42 38 Q42 12 73 20 Q91 0 112 19 Q151 8 158 48 Q180 65 158 102 L145 80 Q100 47 56 82Z':
-  p.style==='bob'?'M40 95 Q28 20 100 16 Q171 19 160 100 L153 151 L47 151Z':'M39 88 Q25 20 100 16 Q174 20 161 91 L145 75 Q100 47 54 77Z';
- const eyeY=p.age==='senior'?91:88, eyeR=p.age==='young'?4.4:5.2;
- host.innerHTML='<svg class="customer-portrait" viewBox="0 0 200 220" role="img" aria-label="Customer portrait" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="portraitBg" x2="0" y2="1"><stop stop-color="#e6f8ee"/><stop offset="1" stop-color="#c9eadb"/></linearGradient><radialGradient id="portraitSkin" cx=".35" cy=".25"><stop stop-color="#fff0d9"/><stop offset="1" stop-color="'+p.skin+'"/></radialGradient></defs><rect width="200" height="220" rx="28" fill="url(#portraitBg)"/><circle cx="161" cy="38" r="18" fill="#fff1c5" opacity=".8"/><path d="M27 220 Q34 153 100 151 Q166 153 173 220" fill="'+p.shirt+'"/><path d="'+hair+'" fill="'+p.hair+'"/><ellipse cx="100" cy="86" rx="51" ry="61" fill="url(#portraitSkin)"/><path d="'+hair+'" fill="'+p.hair+'"/><path d="M64 74 Q77 67 89 73 M111 73 Q125 67 137 74" stroke="'+p.hair+'" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="80" cy="'+eyeY+'" rx="'+eyeR+'" ry="7" fill="#fff"/><ellipse cx="120" cy="'+eyeY+'" rx="'+eyeR+'" ry="7" fill="#fff"/><circle cx="81" cy="'+eyeY+'" r="3.5" fill="#39494a"/><circle cx="121" cy="'+eyeY+'" r="3.5" fill="#39494a"/><path d="M95 105 Q100 111 105 105" stroke="#d18b70" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M83 121 Q100 137 118 121" stroke="#a94f4c" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="65" cy="116" rx="11" ry="6" fill="#ef9a91" opacity=".55"/><ellipse cx="135" cy="116" rx="11" ry="6" fill="#ef9a91" opacity=".55"/><path d="M72 173 Q100 185 128 173" stroke="#fff4df" stroke-width="5" fill="none" opacity=".7"/></svg>';
+ const p=profiles[customer.seed%profiles.length],id='face'+customer.seed;
+ const hair={
+  ponytail:'<path d="M139 61 Q184 45 176 105 Q171 133 148 126 L143 99Z" fill="'+p.hair+'"/><path d="M43 91 Q26 22 99 16 Q169 17 159 91 L146 77 Q105 48 57 78Z" fill="'+p.hair+'"/>',
+  short:'<path d="M40 89 Q32 24 98 17 Q166 20 160 88 L145 72 Q100 44 55 76Z" fill="'+p.hair+'"/>',
+  soft:'<path d="M39 91 Q26 24 96 17 Q169 19 161 93 L145 79 Q103 49 55 80Z" fill="'+p.hair+'"/>',
+  curl:'<path d="M39 91 Q20 61 42 38 Q42 12 73 20 Q91 0 112 19 Q151 8 158 48 Q180 65 158 102 L145 80 Q100 47 56 82Z" fill="'+p.hair+'"/>',
+  bob:'<path d="M40 94 Q27 20 100 16 Q171 19 160 100 L153 151 Q139 166 145 92 Q100 49 55 85 L47 151Z" fill="'+p.hair+'"/>',
+  braid:'<path d="M40 93 Q25 22 99 16 Q172 19 160 97 L147 79 Q102 48 55 81Z" fill="'+p.hair+'"/><path d="M150 81 Q179 104 165 153" stroke="'+p.hair+'" stroke-width="16" fill="none" stroke-linecap="round"/>',
+  fade:'<path d="M45 78 Q42 23 100 17 Q158 22 155 79 L141 65 Q101 45 59 66Z" fill="'+p.hair+'"/>',
+  bun:'<circle cx="145" cy="28" r="23" fill="'+p.hair+'"/><path d="M40 93 Q27 20 100 16 Q171 19 160 100 L145 80 Q101 48 55 81Z" fill="'+p.hair+'"/>'
+ }[p.style];
+ const glasses=p.glasses?'<g fill="none" stroke="#5c4738" stroke-width="5"><rect x="51" y="78" width="43" height="31" rx="12"/><rect x="106" y="78" width="43" height="31" rx="12"/><path d="M94 90 Q100 84 106 90 M48 89 L37 85 M149 89 L161 85"/></g>':'';
+ const beard=p.beard?'<path d="M55 115 Q59 171 100 173 Q141 171 145 115 Q135 148 100 149 Q65 148 55 115Z" fill="'+p.hair+'" opacity=".88"/>':'';
+ const wrinkles=p.age==='senior'?'<path d="M58 116 Q68 111 78 116 M122 116 Q132 111 142 116" stroke="#b97f6b" stroke-width="2.5" fill="none" opacity=".7"/>':'';
+ host.innerHTML='<svg class="customer-portrait" viewBox="0 0 200 220" role="img" aria-label="'+p.age+' '+p.gender+' customer portrait" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+id+'bg" x2="0" y2="1"><stop stop-color="#f2fff5"/><stop offset="1" stop-color="#c9eadb"/></linearGradient><radialGradient id="'+id+'skin" cx=".35" cy=".22"><stop stop-color="#fff0d9"/><stop offset="1" stop-color="'+p.skin+'"/></radialGradient><linearGradient id="'+id+'shirt" x2="0" y2="1"><stop stop-color="'+p.shirt+'"/><stop offset="1" stop-color="'+p.shirt+'"/></linearGradient></defs><rect width="200" height="220" rx="30" fill="url(#'+id+'bg)"/><circle cx="163" cy="38" r="19" fill="#fff1c5" opacity=".8"/><circle cx="25" cy="178" r="30" fill="#b9e6d2" opacity=".45"/><path d="M23 220 Q29 151 100 149 Q171 151 177 220Z" fill="url(#'+id+'shirt)"/><path d="M78 158 Q100 178 122 158" stroke="#fff3dc" stroke-width="5" fill="none" opacity=".65"/><ellipse cx="48" cy="91" rx="12" ry="17" fill="'+p.skin+'"/><ellipse cx="152" cy="91" rx="12" ry="17" fill="'+p.skin+'"/><ellipse cx="100" cy="88" rx="53" ry="64" fill="url(#'+id+'skin)"/>'+hair+'<path d="M63 73 Q77 65 89 72 M111 72 Q125 65 137 73" stroke="'+p.hair+'" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="80" cy="92" rx="7" ry="10" fill="#fff"/><ellipse cx="120" cy="92" rx="7" ry="10" fill="#fff"/><circle cx="81" cy="94" r="4.5" fill="#3b302e"/><circle cx="121" cy="94" r="4.5" fill="#3b302e"/><circle cx="82" cy="90" r="1.8" fill="#fff"/><circle cx="122" cy="90" r="1.8" fill="#fff"/>'+glasses+'<path d="M95 108 Q100 114 105 108" stroke="#c9876c" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="64" cy="119" rx="12" ry="7" fill="#ee918d" opacity=".48"/><ellipse cx="136" cy="119" rx="12" ry="7" fill="#ee918d" opacity=".48"/><path d="M82 127 Q100 144 118 127" stroke="#a94f4c" stroke-width="5" fill="none" stroke-linecap="round"/>'+beard+wrinkles+'</svg>';
 }
 function openBuyerOrder(customer){
  selectedCustomer=customer;
- const waitLine=customer.angry?'I have been waiting a while. Could you help me soon?':'Hi there! Could I get three boxes, please?';
+ const order=customer.order;
+ const waitLine=customer.angry?'I have been waiting a while. Could you help me soon?':order.dialogue;
  if(buyerDialogue)buyerDialogue.textContent=waitLine;
- if(buyerOrder)buyerOrder.textContent='3 BOXES · '+(customer.angry?'PLEASE HURRY':'READY WHEN YOU ARE');
+ if(buyerOrder)buyerOrder.textContent=order.short+' · '+(customer.angry?'PLEASE HURRY':'READY WHEN YOU ARE');
  buyerPanel?.classList.add('open');buyerPanel?.setAttribute('aria-hidden','false');
  buildBuyerPreview(customer);
 }
