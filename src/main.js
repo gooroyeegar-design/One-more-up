@@ -128,11 +128,11 @@ function createCustomer(index){
  for(const x of [-.09,.09]){capsule(g,.065,.19,bottom,x,.35,0);capsule(g,.07,.1,shoe,x,.12,.04);}
  for(const x of [-.25,.25])capsule(g,.065,.25,top,x,.88,0);
  const meter=makePatienceMeter();g.add(meter.mesh);
- g.position.set(9.25,0,.2+index*1.18);g.rotation.y=-Math.PI/2;scene.add(g);
+ g.position.set(9.25,0,-2.5+index*1.12);g.rotation.y=-Math.PI/2;scene.add(g);
  const customer={group:g,meter,wait:0,angry:false,seed:index,homeZ:.2+index*1.18};
  paintPatience(customer);return customer;
 }
-function layoutCustomers(){customerQueue.forEach((c,i)=>{c.homeZ=.2+i*1.18;});}
+function layoutCustomers(){customerQueue.forEach((c,i)=>{c.homeZ=-2.5+i*1.12;});}
 function addCustomer(){if(customerQueue.length>=5)return;const c=createCustomer((customerQueue.length+Math.floor(totalDelivered/3))%customerPalette.length);customerQueue.push(c);layoutCustomers();}
 function removeCustomer(c){scene.remove(c.group);c.meter.tex.dispose();c.meter.mesh.material.dispose();c.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material)&&o.material!==c.meter.mesh.material)o.material.dispose();});}
 function updateCustomers(dt,now){
@@ -141,7 +141,7 @@ function updateCustomers(dt,now){
  for(let i=customerQueue.length-1;i>=0;i--){
   const c=customerQueue[i];c.wait+=dt;c.angry=c.wait>29;
   c.group.position.y=Math.sin(now*.0025+c.seed)*.025;
-  c.group.position.z=THREE.MathUtils.damp(c.group.position.z,.2+i*1.18,8,dt);
+  c.group.position.z=THREE.MathUtils.damp(c.group.position.z,-2.5+i*1.12,8,dt);
   c.meter.mesh.position.y=2.65+Math.sin(now*.003+c.seed)*.025;
   if(Math.floor(c.wait*4)!==Math.floor((c.wait-dt)*4))paintPatience(c);
   if(c.wait>52){removeCustomer(c);customerQueue.splice(i,1);layoutCustomers();customerSpawnTimer=Math.min(customerSpawnTimer,2.5);}
