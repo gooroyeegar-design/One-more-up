@@ -20,9 +20,12 @@ jobs:
           node-version: 20
       - name: Download CC-licensed relaxing game music
         run: |
-          mkdir -p public
+          mkdir -p public/fonts
           curl --fail --location --retry 3 'https://upload.wikimedia.org/wikipedia/commons/1/12/03may2020-tobefree.mp3' --output public/music.mp3
           test -s public/music.mp3
+          curl --fail --location --retry 3 'https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf' --output public/fonts/Nunito.ttf
+          curl --fail --location --retry 3 'https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/OFL.txt' --output public/fonts/Nunito-OFL.txt
+          test -s public/fonts/Nunito.ttf && test -s public/fonts/Nunito-OFL.txt
       - name: Install and bundle the 3D game
         run: |
           npm install
