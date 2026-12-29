@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <title>One More Upgrade</title>
+</head>
+<body>
+  <div id="game">
+    <div id="scene" aria-label="Animated 3D factory"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark"></span><div><b>ONE MORE</b><small>UPGRADE WORKS</small></div></div>
+      <div class="wallet"><span class="wallet-label">AVAILABLE FUNDS</span><strong id="cash">$0</strong></div>
+    </header>
+    <main class="interface">
+      <section class="hero">
+        <div class="eyebrow">YOUR WORKSHOP · LEVEL <span id="level">1</span></div>
+        <h1>Build something<br/><em>extraordinary.</em></h1>
+        <p>Keep the line moving. Make every upgrade count.</p>
+      </section>
+      <section class="production">
+        <div><span class="stat-label">PRODUCTION</span><strong id="rate">$0 <small>/ sec</small></strong></div>
+        <div class="progress-wrap"><div class="progress-head"><span>NEXT MILESTONE</span><span id="milestone">0%</span></div><div class="progress"><i id="progress"></i></div></div>
+      </section>
+      <section class="upgrade-panel">
+        <div class="panel-heading"><div><span class="eyebrow">THE WORKSHOP</span><h2>Upgrade station</h2></div><span class="live-dot">LIVE</span></div>
+        <div id="upgrades" class="upgrades"></div>
+        <button id="boost" class="boost-button"><span class="boost-icon">+</span><span><b>MANUAL OVERDRIVE</b><small>Tap to inject a burst of production</small></span><strong id="boost-value">+$1</strong></button>
+      </section>
+      <footer><span>BUILT TO KEEP MOVING</span><span id="save-status">PROGRESS SAVED</span></footer>
+    </main>
+    <div id="toast" role="status"></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
