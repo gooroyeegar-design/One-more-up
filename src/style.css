@@ -43,7 +43,7 @@
 .music-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 
 /* Premium, friendly mobile-game UI: rounded Nunito-style typography and clear hierarchy. */
-@font-face{font-family:NunitoGame;src:local("Nunito"),local("Nunito Sans");font-weight:400 1000;font-display:swap}
+@font-face{font-family:NunitoGame;src:url("/fonts/Nunito.ttf") format("truetype");font-style:normal;font-weight:200 1000;font-display:swap}
 :root{font-family:NunitoGame,"Trebuchet MS",system-ui,sans-serif}
 button,input{font-family:inherit}
 .hud-actions{display:flex;align-items:center;gap:9px;pointer-events:auto}
