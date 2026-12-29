@@ -33,9 +33,9 @@ for(let x=-10;x<=10;x+=5){addBox(scene,.2,3,.2,materials.dark,x,1.35,-9.25,false
 const machine=new THREE.Group();machine.position.set(-7,0,-3);scene.add(machine);
 addBox(machine,2.5,1.35,2.2,materials.dark,0,.68,0);addBox(machine,2.15,.18,1.85,materials.steel,0,1.4,0);addBox(machine,1.5,.75,1.15,materials.orange,0,1.83,-.05);addBox(machine,1.15,.12,1.3,materials.dark,0,2.27,0);
 for(let i=0;i<3;i++){const roller=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,1.7,16),materials.steel);roller.rotation.z=Math.PI/2;roller.position.set(.35,1.1,1.22+i*.25);machine.add(roller);}
-const belt=addBox(machine,2.0,.12,.65,materials.dark,0,.9,1.05);const machineLabel=makeLabel('BOX MAKER','#ffbd7b');machineLabel.position.set(0,2.65,0);machine.add(machineLabel);
+const belt=addBox(machine,2.0,.12,.65,materials.dark,0,.9,1.05);const machineLabel=makeLabel('BOX MAKER','#ffbd7b');machineLabel.rotation.x=-Math.PI/2;machineLabel.position.set(0,2.65,0);machine.add(machineLabel);
 const buyer=new THREE.Group();buyer.position.set(7,0,-2);scene.add(buyer);
-addBox(buyer,3.2,1.1,2.1,materials.green,0,.55,0);addBox(buyer,3.3,.12,2.2,materials.dark,0,1.15,0);addBox(buyer,2.7,.8,.14,materials.orange,0,1.58,-.9);const buyerLabel=makeLabel('BUYER DROP-OFF','#a6f0bd');buyerLabel.position.set(0,2.35,0);buyer.add(buyerLabel);
+addBox(buyer,3.2,1.1,2.1,materials.green,0,.55,0);addBox(buyer,3.3,.12,2.2,materials.dark,0,1.15,0);addBox(buyer,2.7,.8,.14,materials.orange,0,1.58,-.9);const buyerLabel=makeLabel('BUYER DROP-OFF','#a6f0bd');buyerLabel.rotation.x=-Math.PI/2;buyerLabel.position.set(0,2.35,0);buyer.add(buyerLabel);
 const stackZone=new THREE.Mesh(new THREE.CircleGeometry(1.3,40),new THREE.MeshBasicMaterial({color:0xf6a15c,transparent:true,opacity:.17,side:THREE.DoubleSide}));stackZone.rotation.x=-Math.PI/2;stackZone.position.set(0,.005,0);scene.add(stackZone);
 function makeRack(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);for(const xx of [-.8,.8]){addBox(g,.12,2.4,.12,materials.orange,xx,1.2,0);addBox(g,.12,2.4,.12,materials.orange,xx,1.2,-1.5);}for(const y of [.55,1.3,2.05]){addBox(g,1.8,.12,1.65,materials.steel,0,y,-.75);for(let i=0;i<3;i++)addBox(g,.42,.38,.42,i===1?materials.blue:materials.box,-.55+i*.55,y+.25,-.75);}return g;}
 makeRack(-9,5);makeRack(9,5);
@@ -50,7 +50,7 @@ const carriedGroup=new THREE.Group();player.add(carriedGroup);
 const prompt=makeLabel('');prompt.scale.set(.01,.01,.01);scene.add(prompt);
 function createBox(x,y,z){const g=new THREE.Group();addBox(g,.48,.42,.45,materials.box,0,.21,0);addBox(g,.07,.425,.46,materials.tape,0,.21,0);addBox(g,.48,.03,.03,materials.tape,0,.43,0);g.position.set(x,y,z);scene.add(g);return g;}
 function layoutBoxPile(){boxQueue.forEach((b,i)=>{const col=i%4,row=Math.floor(i/4)%3,layer=Math.floor(i/12);b.position.set(-4.45+col*.48,.12+layer*.43,1.05+row*.48);b.rotation.y=(i%3)*.025;});}
-function addQueueBox(box){if(boxQueue.length>=30){scene.remove(box);return;}boxQueue.push(box);layoutBoxPile();}
+function addQueueBox(box){if(boxQueue.length>=30){scene.remove(box);return;}scene.add(box);boxQueue.push(box);layoutBoxPile();}
 
 // A warehouse operator visibly moves every produced carton from the machine to stock.
 const worker=new THREE.Group();scene.add(worker);worker.position.set(-5.35,0,-1.75);
@@ -86,10 +86,10 @@ joyEl.addEventListener('pointermove',e=>{if(joy.active&&e.pointerId===joy.pointe
 function endJoy(e){if(e.pointerId!==joy.pointer)return;joy.active=false;joy.pointer=null;joy.x=0;joy.y=0;stick.style.transform='translate(0,0)';}
 joyEl.addEventListener('pointerup',endJoy);joyEl.addEventListener('pointercancel',endJoy);
 const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '||e.key==='Enter')interact();});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function resize(){const w=sceneHost.clientWidth,h=sceneHost.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+function resize(){const w=sceneHost.clientWidth,h=sceneHost.clientHeight,aspect=w/Math.max(1,h),viewHeight=22.5;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;camera.left=-viewHeight*aspect/2;camera.right=viewHeight*aspect/2;camera.updateProjectionMatrix();renderer.setSize(w,h);}
 window.addEventListener('resize',resize);resize();
-const clock=new THREE.Clock();
-function animate(now){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(running){let ix=joy.x,iz=joy.y;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}const speed=8.2+(save.levels.speed-1)*1.15;player.position.x+=ix*speed*dt;player.position.z+=iz*speed*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2);if(len>.08){body.rotation.y=Math.atan2(ix,iz);const walk=Math.sin(now*.012)*.18;legs[0].leg.rotation.x=walk;legs[1].leg.rotation.x=-walk;arms[0].rotation.x=-walk*.7;arms[1].rotation.x=walk*.7;}else{legs.forEach(v=>v.leg.rotation.x=THREE.MathUtils.damp(v.leg.rotation.x,0,9,dt));}updateWorker(dt,now);if(now-lastSave>5000){lastSave=now;saveGame();}if(now-lastMission>180) {lastMission=now;updateMission();}}renderer.render(scene,camera);}
+const clock=new THREE.Clock();const moveVelocity=new THREE.Vector3();
+function animate(now){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(running){let ix=joy.x,iz=joy.y;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}const speed=8.2+(save.levels.speed-1)*1.15;moveVelocity.x=THREE.MathUtils.damp(moveVelocity.x,ix*speed,13,dt);moveVelocity.z=THREE.MathUtils.damp(moveVelocity.z,iz*speed,13,dt);player.position.x+=moveVelocity.x*dt;player.position.z+=moveVelocity.z*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2);if(Math.hypot(moveVelocity.x,moveVelocity.z)>.35){body.rotation.y=Math.atan2(moveVelocity.x,moveVelocity.z);const walk=Math.sin(now*.012)*.18;legs[0].leg.rotation.x=walk;legs[1].leg.rotation.x=-walk;arms[0].rotation.x=-walk*.7;arms[1].rotation.x=walk*.7;}else{legs.forEach(v=>v.leg.rotation.x=THREE.MathUtils.damp(v.leg.rotation.x,0,9,dt));}updateWorker(dt,now);if(now-lastSave>5000){lastSave=now;saveGame();}if(now-lastMission>180) {lastMission=now;updateMission();}}renderer.render(scene,camera);}
 requestAnimationFrame(animate);
 renderHud();renderUpgrades();saveGame();
 window.addEventListener('pagehide',saveGame);
