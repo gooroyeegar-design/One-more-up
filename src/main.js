@@ -72,6 +72,12 @@ const windowMat=new THREE.MeshStandardMaterial({color:0xbce5e6,roughness:.25,met
 for(const x of [-7,-2,3,8]){addBox(scene,2.2,1.35,.08,windowMat,x,1.85,-9.27,false);addBox(scene,2.35,.12,.12,mat(0xffd8a8),x,1.85,-9.2,false);addBox(scene,.1,1.45,.12,mat(0xffd8a8),x,1.85,-9.2,false);}
 function addPlant(x,z){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,.38,16),mat(0xf1a88e));pot.position.set(x,.19,z);scene.add(pot);for(let i=0;i<5;i++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),mat(i%2?0x8bc99c:0x69ae89));leaf.scale.set(.65,1.6,.65);leaf.position.set(x+Math.cos(i*1.25)*.18,.55+Math.sin(i*1.25)*.08,z+Math.sin(i*1.25)*.18);leaf.rotation.z=Math.cos(i*1.25)*.5;scene.add(leaf);}}
 addPlant(-10,7.5);addPlant(10,7.5);addPlant(-10,-6.5);addPlant(10,-6.5);
+function addTree(x,z){
+ const trunk=mat(0x8a5b3c),leaves=[mat(0x4f9f62),mat(0x69b96e),mat(0x82c77a)];
+ const t=new THREE.Mesh(new THREE.CylinderGeometry(.16,.23,1.45,10),trunk);t.position.set(x,.35,z);t.castShadow=true;scene.add(t);
+ for(let i=0;i<4;i++){const crown=new THREE.Mesh(new THREE.SphereGeometry(.68,14,12),leaves[i%3]);crown.position.set(x+Math.cos(i*1.57)*.34,1.25+(i%2)*.28,z+Math.sin(i*1.57)*.34);crown.castShadow=true;scene.add(crown);}
+}
+addTree(-14,-8);addTree(14,-8);addTree(-14,8);addTree(14,8);
 for(const x of [-4,0,4]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),new THREE.MeshStandardMaterial({color:0xffedbf,emissive:0xffd88b,emissiveIntensity:.8}));lamp.position.set(x,2.65,-6.5);scene.add(lamp);}
 
 function makeRack(x,z){
