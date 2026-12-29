@@ -20,7 +20,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.ena
 scene.add(new THREE.HemisphereLight(0xe9f6f3,0x63736e,2.0));
 const sun=new THREE.DirectionalLight(0xffe5c4,2.7);sun.position.set(-7,13,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;scene.add(sun);
 const mat=(color,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const materials={floor:mat(0xd7d1bd),wall:mat(0xe6dfcc),dark:mat(0x344650),steel:mat(0x80949a,.35,.55),orange:mat(0xf29a50),green:mat(0x69b98a),blue:mat(0x5b9ec1),box:mat(0xc78e54),tape:mat(0xe7c36f)};
+const materials={floor:mat(0xf1e6d7),wall:mat(0xfff2dc),dark:mat(0x788b91),steel:mat(0xa9c5c0,.45,.2),orange:mat(0xf3a078),green:mat(0x8bcfa8),blue:mat(0x8ab8df),box:mat(0xd69a68),tape:mat(0xffd778)};
 function addBox(parent,w,h,d,material,x,y,z,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m;}
 function makeLabel(text,color='#ffffff'){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const c=canvas.getContext('2d');c.fillStyle='rgba(20,35,43,.88)';c.roundRect(4,4,504,120,24);c.fill();c.font='bold 42px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.fillText(text,256,66);const tex=new THREE.CanvasTexture(canvas);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.55),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));return mesh;}
 const floor=addBox(scene,24,.25,20,materials.floor,0,-.2,0,false);floor.receiveShadow=true;
@@ -31,12 +31,20 @@ function makeWall(x,z,w,d,h=2.5){addBox(scene,w,h,d,materials.wall,x,h/2-.1,z,fa
 makeWall(0,-9.5,24,.35,3);makeWall(-11.8,0,.35,19,3);makeWall(11.8,0,.35,19,3);
 for(let x=-10;x<=10;x+=5){addBox(scene,.2,3,.2,materials.dark,x,1.35,-9.25,false);addBox(scene,.2,3,.2,materials.dark,x,1.35,9.25,false);}
 const machine=new THREE.Group();machine.position.set(-7,0,-3);scene.add(machine);
-addBox(machine,2.5,1.35,2.2,materials.dark,0,.68,0);addBox(machine,2.15,.18,1.85,materials.steel,0,1.4,0);addBox(machine,1.5,.75,1.15,materials.orange,0,1.83,-.05);addBox(machine,1.15,.12,1.3,materials.dark,0,2.27,0);
+addBox(machine,2.5,1.35,2.2,mat(0x91b9ba),0,.68,0);addBox(machine,2.15,.18,1.85,mat(0xffd5ae),0,1.4,0);addBox(machine,1.5,.75,1.15,mat(0xf6a68b),0,1.83,-.05);addBox(machine,1.15,.12,1.3,mat(0x829fa2),0,2.27,0);
 const machineRollers=[];for(let i=0;i<3;i++){const roller=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,1.7,16),materials.steel);roller.rotation.z=Math.PI/2;roller.position.set(.35,1.1,1.22+i*.25);machine.add(roller);machineRollers.push(roller);}
 const belt=addBox(machine,2.0,.12,.65,materials.dark,0,.9,1.05);const machineLabel=makeLabel('BOX MAKER','#ffbd7b');machineLabel.rotation.x=-Math.PI/2;machineLabel.position.set(0,2.65,0);machine.add(machineLabel);
 const buyer=new THREE.Group();buyer.position.set(7,0,-2);scene.add(buyer);
-addBox(buyer,3.2,1.1,2.1,materials.green,0,.55,0);addBox(buyer,3.3,.12,2.2,materials.dark,0,1.15,0);addBox(buyer,2.7,.8,.14,materials.orange,0,1.58,-.9);const buyerLabel=makeLabel('BUYER DROP-OFF','#a6f0bd');buyerLabel.rotation.x=-Math.PI/2;buyerLabel.position.set(0,2.35,0);buyer.add(buyerLabel);
+addBox(buyer,3.2,1.1,2.1,mat(0x9bd6b2),0,.55,0);addBox(buyer,3.3,.12,2.2,mat(0x7caaa0),0,1.15,0);addBox(buyer,2.7,.8,.14,mat(0xf4b0a0),0,1.58,-.9);const buyerLabel=makeLabel('BUYER DROP-OFF','#a6f0bd');buyerLabel.rotation.x=-Math.PI/2;buyerLabel.position.set(0,2.35,0);buyer.add(buyerLabel);
 const stackZone=new THREE.Mesh(new THREE.CircleGeometry(1.3,40),new THREE.MeshBasicMaterial({color:0xf6a15c,transparent:true,opacity:.17,side:THREE.DoubleSide}));stackZone.rotation.x=-Math.PI/2;stackZone.position.set(0,.005,0);scene.add(stackZone);
+
+// Soft, toy-like warehouse dressing: pastel stations, windows, plants and warm lamps.
+const windowMat=new THREE.MeshStandardMaterial({color:0xbce5e6,roughness:.25,metalness:.05,emissive:0x3c7b80,emissiveIntensity:.12});
+for(const x of [-7,-2,3,8]){addBox(scene,2.2,1.35,.08,windowMat,x,1.85,-9.27,false);addBox(scene,2.35,.12,.12,mat(0xffd8a8),x,1.85,-9.2,false);addBox(scene,.1,1.45,.12,mat(0xffd8a8),x,1.85,-9.2,false);}
+function addPlant(x,z){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,.38,16),mat(0xf1a88e));pot.position.set(x,.19,z);scene.add(pot);for(let i=0;i<5;i++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),mat(i%2?0x8bc99c:0x69ae89));leaf.scale.set(.65,1.6,.65);leaf.position.set(x+Math.cos(i*1.25)*.18,.55+Math.sin(i*1.25)*.08,z+Math.sin(i*1.25)*.18);leaf.rotation.z=Math.cos(i*1.25)*.5;scene.add(leaf);}}
+addPlant(-10,7.5);addPlant(10,7.5);addPlant(-10,-6.5);addPlant(10,-6.5);
+for(const x of [-4,0,4]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),new THREE.MeshStandardMaterial({color:0xffedbf,emissive:0xffd88b,emissiveIntensity:.8}));lamp.position.set(x,2.65,-6.5);scene.add(lamp);}
+
 function makeRack(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);for(const xx of [-.8,.8]){addBox(g,.12,2.4,.12,materials.orange,xx,1.2,0);addBox(g,.12,2.4,.12,materials.orange,xx,1.2,-1.5);}for(const y of [.55,1.3,2.05]){addBox(g,1.8,.12,1.65,materials.steel,0,y,-.75);for(let i=0;i<3;i++)addBox(g,.42,.38,.42,i===1?materials.blue:materials.box,-.55+i*.55,y+.25,-.75);}return g;}
 makeRack(-9,5);makeRack(9,5);
 const player=new THREE.Group();scene.add(player);player.position.set(-2,0,5);
@@ -58,11 +66,11 @@ function addQueueBox(box){if(boxQueue.length>=30){scene.remove(box);return;}scen
 // A warehouse operator visibly moves every produced carton from the machine to stock.
 const worker=new THREE.Group();scene.add(worker);worker.position.set(-5.35,0,-1.75);
 const workerBody=new THREE.Group();worker.add(workerBody);
-addBox(workerBody,.48,.62,.34,mat(0x477c91),0,1.05,0);
-const workerHead=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),skin);workerHead.position.set(0,1.56,0);workerBody.add(workerHead);
-addBox(workerBody,.4,.12,.38,mat(0x28343a),0,1.72,0);
-const workerLegs=[addBox(workerBody,.15,.48,.17,pants,-.13,.43,0),addBox(workerBody,.15,.48,.17,pants,.13,.43,0)];
-const workerArms=[addBox(workerBody,.13,.48,.14,skin,-.32,1.08,.12),addBox(workerBody,.13,.48,.14,skin,.32,1.08,.12)];
+capsule(workerBody,.24,.32,mat(0x83b7c5),0,1.05,0);
+const workerHead=new THREE.Mesh(new THREE.SphereGeometry(.2,22,18),mat(0xf2c29b));workerHead.position.set(0,1.53,0);workerBody.add(workerHead);
+const workerHat=new THREE.Mesh(new THREE.SphereGeometry(.22,20,10,0,Math.PI*2,0,Math.PI*.45),mat(0xffd36e));workerHat.position.y=1.65;workerBody.add(workerHat);
+const workerLegs=[capsule(workerBody,.075,.22,pants,-.11,.42,0),capsule(workerBody,.075,.22,pants,.11,.42,0)];
+const workerArms=[capsule(workerBody,.07,.28,mat(0x83b7c5),-.29,1.06,0),capsule(workerBody,.07,.28,mat(0x83b7c5),.29,1.06,0)];
 let workerState='toMachine',workerBox=null,workerTimer=0,workerPhase=0;
 const machinePickup=new THREE.Vector3(-5.45,0,-1.75);
 const stockDrop=new THREE.Vector3(-5.05,0,-.45);
@@ -96,7 +104,7 @@ function updateAutomaticWork(){
  if(!atBuyer)deliveryLock=false;
 }
 
-function renderHud(){el('cash').textContent=fmt(cash);const lv=1+Math.floor(totalDelivered/100);const level=el('level');if(level)level.textContent='LEVEL '+lv;updateMission();}
+function renderHud(){el('cash').textContent=fmt(cash);const lv=1+Math.floor(totalDelivered/100);const level=el('level');if(level)level.textContent='LEVEL '+lv;const homeLevel=el('home-level');if(homeLevel)homeLevel.textContent='LEVEL '+lv;}
 function renderUpgrades(){const list=el('upgrade-list');list.innerHTML=Object.keys(titles).map(key=>{const level=save.levels[key],cost=Math.floor(costs[key]*Math.pow(1.65,level-1));const icon={capacity:'▦',speed:'➜',machine:'▤'}[key];const detail={capacity:'Carry '+(15+(level-1)*5)+' boxes · next level '+(15+level*5),speed:'Movement speed level '+level,machine:'Box production level '+level}[key];return '<div class="upgrade-row"><div class="upgrade-icon">'+icon+'</div><div class="upgrade-copy"><b>'+titles[key]+' · LV '+level+'</b><small>'+detail+'</small></div><button class="buy" data-upgrade="'+key+'" '+(cash<cost?'disabled':'')+'>'+fmt(cost)+'</button></div>';}).join('');}
 function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
 function interact(){}
@@ -112,10 +120,10 @@ joyEl.addEventListener('pointermove',e=>{if(joy.active&&e.pointerId===joy.pointe
 function endJoy(e){if(e.pointerId!==joy.pointer)return;joy.active=false;joy.pointer=null;joy.x=0;joy.y=0;stick.style.transform='translate(0,0)';}
 joyEl.addEventListener('pointerup',endJoy);joyEl.addEventListener('pointercancel',endJoy);
 const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '||e.key==='Enter')interact();});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function resize(){const w=sceneHost.clientWidth,h=sceneHost.clientHeight,aspect=w/Math.max(1,h),viewHeight=22.5;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;camera.left=-viewHeight*aspect/2;camera.right=viewHeight*aspect/2;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+function resize(){const w=sceneHost.clientWidth,h=sceneHost.clientHeight,aspect=w/Math.max(1,h),viewHeight=20.5;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;camera.left=-viewHeight*aspect/2;camera.right=viewHeight*aspect/2;camera.updateProjectionMatrix();renderer.setSize(w,h);}
 window.addEventListener('resize',resize);resize();
 const clock=new THREE.Clock();const moveVelocity=new THREE.Vector3();
-function animate(now){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(running){machineRollers.forEach(r=>r.rotation.x+=dt*5.5);let ix=joy.x,iz=joy.y;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}const speed=6.4+(save.levels.speed-1)*.8;moveVelocity.x=THREE.MathUtils.damp(moveVelocity.x,ix*speed,13,dt);moveVelocity.z=THREE.MathUtils.damp(moveVelocity.z,iz*speed,13,dt);player.position.x+=moveVelocity.x*dt;player.position.z+=moveVelocity.z*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2);if(Math.hypot(moveVelocity.x,moveVelocity.z)>.35){body.rotation.y=Math.atan2(moveVelocity.x,moveVelocity.z);const walk=Math.sin(now*.012)*.18;legs[0].leg.rotation.x=walk;legs[1].leg.rotation.x=-walk;arms[0].rotation.x=-walk*.7;arms[1].rotation.x=walk*.7;}else{legs.forEach(v=>v.leg.rotation.x=THREE.MathUtils.damp(v.leg.rotation.x,0,9,dt));}updateWorker(dt,now);pickupAccumulator+=dt;if(pickupAccumulator>.08){pickupAccumulator=0;updateAutomaticWork();}if(now-lastSave>5000){lastSave=now;saveGame();}if(now-lastMission>180) {lastMission=now;updateMission();}}renderer.render(scene,camera);}
+function animate(now){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(running){machineRollers.forEach(r=>r.rotation.x+=dt*5.5);let ix=joy.x,iz=joy.y;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}const speed=6.4+(save.levels.speed-1)*.8;moveVelocity.x=THREE.MathUtils.damp(moveVelocity.x,ix*speed,13,dt);moveVelocity.z=THREE.MathUtils.damp(moveVelocity.z,iz*speed,13,dt);player.position.x+=moveVelocity.x*dt;player.position.z+=moveVelocity.z*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2);if(Math.hypot(moveVelocity.x,moveVelocity.z)>.25){body.rotation.y=Math.atan2(moveVelocity.x,moveVelocity.z);const walk=Math.sin(now*.012)*.22;legs[0].leg.rotation.x=walk;legs[1].leg.rotation.x=-walk;legs[0].lower.rotation.x=-Math.max(0,walk)*.6;legs[1].lower.rotation.x=-Math.max(0,-walk)*.6;arms[0].rotation.x=-walk*.65;arms[1].rotation.x=walk*.65;}else{legs.forEach(v=>{v.leg.rotation.x=THREE.MathUtils.damp(v.leg.rotation.x,0,9,dt);v.lower.rotation.x=THREE.MathUtils.damp(v.lower.rotation.x,0,9,dt);});}updateWorker(dt,now);pickupAccumulator+=dt;if(pickupAccumulator>.08){pickupAccumulator=0;updateAutomaticWork();}if(now-lastSave>5000){lastSave=now;saveGame();}if(now-lastMission>180) {lastMission=now;updateMission();}}renderer.render(scene,camera);}
 requestAnimationFrame(animate);
 renderHud();renderUpgrades();saveGame();
 window.addEventListener('pagehide',saveGame);
