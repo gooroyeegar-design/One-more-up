@@ -4,6 +4,8 @@ import './style.css';
 const el=id=>document.getElementById(id);
 const fmt=n=>Math.floor(n).toLocaleString('en-US');
 const SAVE_KEY='omu-warehouse-v2';
+const NAME_KEY='omu-player-name';
+let playerName=localStorage.getItem(NAME_KEY)||'';
 const defaults={cash:0,levels:{capacity:1,speed:1,machine:1},totalDelivered:0};
 let save={...defaults,levels:{...defaults.levels}};
 try{const old=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(old&&typeof old==='object')save={...defaults,...old,levels:{...defaults.levels,...old.levels}};}catch{}
@@ -14,7 +16,7 @@ let running=false, cash=save.cash, carried=0, totalDelivered=save.totalDelivered
 let toastTimer=0, lastFrame=0, lastSave=0, lastMission=0;
 const sceneHost=el('scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x83d6c9);scene.fog=new THREE.Fog(0x83d6c9,36,68);
-const camera=new THREE.OrthographicCamera(-12,12,12,-12,.1,100);camera.position.set(0,27,20);camera.up.set(0,1,0);camera.lookAt(0,0,0);
+const camera=new THREE.OrthographicCamera(-12,12,12,-12,.1,100);camera.position.set(0,25,18.5);camera.up.set(0,1,0);camera.lookAt(0,0,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;sceneHost.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe9f6f3,0x63736e,2.0));
@@ -250,7 +252,7 @@ joyEl.addEventListener('pointermove',e=>{if(joy.active&&e.pointerId===joy.pointe
 function endJoy(e){if(e.pointerId!==joy.pointer)return;joy.active=false;joy.pointer=null;joy.x=0;joy.y=0;stick.style.transform='translate(0,0)';}
 joyEl.addEventListener('pointerup',endJoy);joyEl.addEventListener('pointercancel',endJoy);
 const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '||e.key==='Enter')interact();});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function resize(){const w=sceneHost.clientWidth,h=sceneHost.clientHeight,aspect=w/Math.max(1,h),viewHeight=19.2;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;camera.left=-viewHeight*aspect/2;camera.right=viewHeight*aspect/2;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+function resize(){const w=sceneHost.clientWidth,h=sceneHost.clientHeight,aspect=w/Math.max(1,h),viewHeight=17.8;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;camera.left=-viewHeight*aspect/2;camera.right=viewHeight*aspect/2;camera.updateProjectionMatrix();renderer.setSize(w,h);}
 window.addEventListener('resize',resize);resize();
 const clock=new THREE.Clock();const moveVelocity=new THREE.Vector3();
 function animate(now){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(running){machineRollers.forEach(r=>r.rotation.x+=dt*5.5);let ix=joy.x,iz=joy.y;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}const speed=5.8+(save.levels.speed-1)*.72;const response=len>.04?17:11;moveVelocity.x=THREE.MathUtils.damp(moveVelocity.x,ix*speed,response,dt);moveVelocity.z=THREE.MathUtils.damp(moveVelocity.z,iz*speed,response,dt);player.position.x+=moveVelocity.x*dt;player.position.z+=moveVelocity.z*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2);if(Math.hypot(moveVelocity.x,moveVelocity.z)>.25){body.rotation.y=Math.atan2(moveVelocity.x,moveVelocity.z);const walk=Math.sin(now*.012)*.22;legs[0].leg.rotation.x=walk;legs[1].leg.rotation.x=-walk;legs[0].lower.rotation.x=-Math.max(0,walk)*.6;legs[1].lower.rotation.x=-Math.max(0,-walk)*.6;arms[0].rotation.x=-walk*.65;arms[1].rotation.x=walk*.65;}else{legs.forEach(v=>{v.leg.rotation.x=THREE.MathUtils.damp(v.leg.rotation.x,0,9,dt);v.lower.rotation.x=THREE.MathUtils.damp(v.lower.rotation.x,0,9,dt);});}updateWorker(dt,now);updateCustomers(dt,now);serveCustomers(dt);pickupAccumulator+=dt;if(pickupAccumulator>.06){pickupAccumulator=0;updateAutomaticWork();}if(now-lastSave>5000){lastSave=now;saveGame();}}renderer.render(scene,camera);}
