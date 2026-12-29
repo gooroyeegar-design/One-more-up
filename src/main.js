@@ -52,7 +52,7 @@ const body=new THREE.Group();player.add(body);
 const skin=mat(0xf0bd91),shirt=mat(0xf28f75),pants=mat(0x5d7894),shoe=mat(0xf6f0df),hairMat=mat(0x704a39),capMat=mat(0xffd36e);
 function capsule(parent,radius,length,material,x,y,z){const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(radius,length,5,10),material);mesh.position.set(x,y,z);mesh.castShadow=true;parent.add(mesh);return mesh;}
 const torso=capsule(body,.31,.42,shirt,0,1.12,0);torso.scale.set(1,.95,.72);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.29,28,22),skin);head.position.set(0,1.73,0);head.castShadow=true;body.add(head);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.29,28,22),skin);head.position.set(0,1.73,0);head.castShadow=true;body.add(head);const eyeMat=mat(0x3a4242,.35);for(const ex of [-.095,.095]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.027,12,10),eyeMat);eye.position.set(ex,1.76,.263);body.add(eye);}const nose=new THREE.Mesh(new THREE.SphereGeometry(.035,12,10),skin);nose.position.set(0,1.69,.282);body.add(nose);
 const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,24,14,0,Math.PI*2,0,Math.PI*.55),hairMat);hair.position.y=1.85;body.add(hair);
 const cap=new THREE.Mesh(new THREE.SphereGeometry(.31,24,12,0,Math.PI*2,0,Math.PI*.32),capMat);cap.position.set(0,1.91,0);body.add(cap);
 const legs=[];for(const x of [-.17,.17]){const upper=capsule(body,.105,.27,pants,x,.62,0);const lower=capsule(body,.095,.2,pants,x,.31,0);const foot=capsule(body,.105,.16,shoe,x,.12,.08);legs.push({leg:upper,lower,foot});}
