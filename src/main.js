@@ -109,7 +109,7 @@ function renderUpgrades(){const list=el('upgrade-list');list.innerHTML=Object.ke
 function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
 function interact(){}
 el('interact')?.remove();
-el('start-button').addEventListener('click',()=>{running=true;el('start-screen').classList.add('hidden');});
+el('start-button').addEventListener('click',()=>{running=true;el('start-screen').classList.add('hidden');try{const C=window.AudioContext||window.webkitAudioContext;if(C){const ctx=playCoinSound.ctx||(playCoinSound.ctx=new C());ctx.resume();}}catch{}});
 el('shop-toggle').addEventListener('click',()=>el('upgrade-drawer').classList.add('open'));
 el('close-shop').addEventListener('click',()=>el('upgrade-drawer').classList.remove('open'));
 el('upgrade-list').addEventListener('click',e=>{const b=e.target.closest('[data-upgrade]');if(!b)return;const key=b.dataset.upgrade,level=save.levels[key],cost=Math.floor(costs[key]*Math.pow(1.65,level-1));if(cash<cost)return;cash-=cost;save.levels[key]++;if(key==='capacity')refreshStack();if(key==='machine')spawnInterval=Math.max(650,2800-(save.levels.machine-1)*250);renderHud();renderUpgrades();saveGame();});
