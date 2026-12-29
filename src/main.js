@@ -13,14 +13,14 @@ const descriptions={capacity:'Carry more boxes on each trip.',speed:'Move around
 let running=false, cash=save.cash, carried=0, totalDelivered=save.totalDelivered, boxQueue=[], spawnInterval=2800, pickupAccumulator=0, serveAccumulator=0, customerSpawnTimer=0;
 let toastTimer=0, lastFrame=0, lastSave=0, lastMission=0;
 const sceneHost=el('scene');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xc4e6e2);scene.fog=new THREE.Fog(0xc4e6e2,30,58);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xa8e9df);scene.fog=new THREE.Fog(0xa8e9df,32,62);
 const camera=new THREE.OrthographicCamera(-12,12,12,-12,.1,100);camera.position.set(0,33,0.001);camera.up.set(0,0,-1);camera.lookAt(0,0,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;sceneHost.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe9f6f3,0x63736e,2.0));
-const sun=new THREE.DirectionalLight(0xffe5c4,2.7);sun.position.set(-7,13,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xfff0cf,3.0);sun.position.set(-7,13,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;scene.add(sun);
 const mat=(color,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const materials={floor:mat(0xf1e6d7),wall:mat(0xfff2dc),dark:mat(0x788b91),steel:mat(0xa9c5c0,.45,.2),orange:mat(0xf3a078),green:mat(0x8bcfa8),blue:mat(0x8ab8df),box:mat(0xd69a68),tape:mat(0xffd778)};
+const materials={floor:mat(0xffe2bd),wall:mat(0xffedb9),dark:mat(0x58777b),steel:mat(0x83d4cf,.4,.12),orange:mat(0xff8d68),green:mat(0x65d58a),blue:mat(0x69baf0),box:mat(0xd88a50),tape:mat(0xffd34f)};
 function addBox(parent,w,h,d,material,x,y,z,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m;}
 function makeLabel(text,color='#ffffff'){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const c=canvas.getContext('2d');c.fillStyle='rgba(20,35,43,.88)';c.roundRect(4,4,504,120,24);c.fill();c.font='bold 42px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.fillText(text,256,66);const tex=new THREE.CanvasTexture(canvas);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.55),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));return mesh;}
 const floor=addBox(scene,24,.25,20,materials.floor,0,-.2,0,false);floor.receiveShadow=true;
