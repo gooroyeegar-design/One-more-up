@@ -1,22 +1,34 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/><meta name="theme-color" content="#d7eee7"/><title>One More Upgrade</title></head>
 <body><div id="game"><div id="scene"></div>
-<div class="hud"><div class="level-pill" id="level">LEVEL 1</div><div class="money"><span class="cash-bill"><i></i><b></b></span><strong id="cash">0</strong></div></div>
+<div class="hud"><div class="level-pill" id="level">LEVEL 1</div><div class="hud-actions"><div class="money"><span class="cash-bill"><i></i><b></b></span><strong id="cash">0</strong></div><button class="settings-button" id="settings-game" aria-label="Settings">⚙</button></div></div>
 <div class="bottom-ui"><div class="right-controls"><button id="shop-toggle" class="shop-button" aria-label="Upgrades">UPGRADES</button></div><div class="joystick" id="joystick"><div class="stick" id="stick"></div></div></div>
 <div class="upgrade-drawer" id="upgrade-drawer"><div class="drawer-head"><div><small>MAKE YOUR WAREHOUSE BETTER</small><h2>Upgrades</h2></div><button id="close-shop" aria-label="Close">×</button></div><div id="upgrade-list"></div></div>
 <audio id="bg-music" src="/music.mp3" preload="none" loop></audio>
 <div class="start-screen" id="start-screen">
- <div class="ambient-orb orb-one"></div><div class="ambient-orb orb-two"></div><div class="ambient-orb orb-three"></div>
+ <div class="magic-sky" aria-hidden="true"><span class="spark spark-a"></span><span class="spark spark-b"></span><span class="spark spark-c"></span><span class="spark spark-d"></span><span class="float-box float-box-a"></span><span class="float-box float-box-b"></span><span class="float-box float-box-c"></span><span class="glow-moon"></span></div>
+ <button class="settings-button home-settings" id="settings-home" aria-label="Settings">⚙</button>
  <div class="start-card">
   <div class="brand-mark" aria-hidden="true"><span class="brand-box box-one"></span><span class="brand-box box-two"></span><span class="brand-box box-three"></span><span class="brand-cart"></span></div>
   <div class="game-title">ONE MORE<br/><span>UPGRADE</span></div>
-  <div class="welcome-name" id="welcome-name">YOUR STORE IS WAITING</div>
-  <label class="name-label" for="player-name">WHAT SHOULD WE CALL YOU?</label>
-  <input id="player-name" class="player-name" maxlength="18" autocomplete="nickname" placeholder="Your name"/>
+  <div class="welcome-name" id="welcome-name">YOUR LITTLE STORE ADVENTURE</div>
   <div class="home-stats"><div class="home-level" id="home-level">LEVEL 1</div><div class="home-cash"><span class="cash-bill"><i></i><b></b></span><strong id="home-cash">0</strong></div></div>
   <button id="start-button">LET'S START</button>
-  <button id="music-toggle" class="music-toggle" aria-pressed="true">MUSIC ON</button>
+  <button id="google-signin" class="google-signin"><span class="google-g">G</span> CONTINUE WITH GOOGLE</button>
+  <div id="google-note" class="google-note" role="status"></div>
  </div>
+</div>
+<div class="modal-scrim" id="name-modal" aria-hidden="true">
+ <div class="name-dialog"><div class="dialog-kicker">A NEW LITTLE ADVENTURE</div><h2>What's your name?</h2><p>Let's make this store yours.</p><input id="name-field" class="player-name" maxlength="18" autocomplete="nickname" placeholder="Your name"/><button id="name-confirm" class="primary-action">THAT'S ME</button></div>
+</div>
+<div class="modal-scrim" id="name-success" aria-hidden="true">
+ <div class="name-dialog success-dialog"><div class="happy-mark">✓</div><h2>Lovely to meet you!</h2><p id="name-success-text">Your store is ready.</p><button id="name-success-close" class="primary-action">LET'S PLAY</button></div>
+</div>
+<div class="modal-scrim" id="settings-panel" aria-hidden="true">
+ <div class="settings-dialog"><div class="dialog-heading"><h2>Settings</h2><button id="settings-close" class="close-round" aria-label="Close settings">×</button></div><label class="setting-row"><span><b>Background music</b><small>Relaxing store soundtrack</small></span><input type="checkbox" id="setting-music" class="toggle-switch"/></label><div class="settings-foot">Your sound preference is saved on this device.</div></div>
+</div>
+<div class="modal-scrim" id="buyer-panel" aria-hidden="true">
+ <div class="buyer-dialog"><button id="buyer-close" class="close-round buyer-close" aria-label="Close order">×</button><div class="buyer-kicker">A CUSTOMER IS WAITING</div><div id="buyer-avatar" class="buyer-avatar"></div><div id="buyer-dialogue" class="buyer-dialogue">Hi there! Could I get three boxes, please?</div><div id="buyer-order" class="buyer-order">3 BOXES · READY WHEN YOU ARE</div><button id="buyer-accept" class="primary-action">I'LL GET THOSE</button></div>
 </div>
 <div class="music-credit">Music: <a href="https://commons.wikimedia.org/wiki/File:03may2020-tobefree.mp3" target="_blank" rel="noopener">Tobias ToBeFree Frei</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>
 </div><script type="module" src="/src/main.js"></script></body></html>
