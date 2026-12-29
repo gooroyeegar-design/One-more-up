@@ -49,7 +49,7 @@ const arms=[];for(const x of [-.42,.42]){const arm=addBox(body,.17,.62,.18,skin,
 const carriedGroup=new THREE.Group();player.add(carriedGroup);
 const prompt=makeLabel('');prompt.scale.set(.01,.01,.01);scene.add(prompt);
 function createBox(x,y,z){const g=new THREE.Group();addBox(g,.48,.42,.45,materials.box,0,.21,0);addBox(g,.07,.425,.46,materials.tape,0,.21,0);addBox(g,.48,.03,.03,materials.tape,0,.43,0);g.position.set(x,y,z);scene.add(g);return g;}
-function layoutBoxPile(){boxQueue.forEach((b,i)=>{const col=i%4,row=Math.floor(i/4)%3,layer=Math.floor(i/12);b.position.set(-4.45+col*.48,.12+layer*.43,1.05+row*.48);b.rotation.y=(i%3)*.025;});}
+function layoutBoxPile(){boxQueue.forEach((b,i)=>{const col=i%4,row=Math.floor(i/4)%3,layer=Math.floor(i/12);b.position.set(-5.8+col*.48,.12+layer*.43,-1.1+row*.48);b.rotation.y=(i%3)*.025;});}
 function addQueueBox(box){if(boxQueue.length>=30){scene.remove(box);return;}scene.add(box);boxQueue.push(box);layoutBoxPile();}
 
 // A warehouse operator visibly moves every produced carton from the machine to stock.
@@ -62,7 +62,7 @@ const workerLegs=[addBox(workerBody,.15,.48,.17,pants,-.13,.43,0),addBox(workerB
 const workerArms=[addBox(workerBody,.13,.48,.14,skin,-.32,1.08,.12),addBox(workerBody,.13,.48,.14,skin,.32,1.08,.12)];
 let workerState='toMachine',workerBox=null,workerTimer=0,workerPhase=0;
 const machinePickup=new THREE.Vector3(-5.45,0,-1.75);
-const stockDrop=new THREE.Vector3(-4.15,0,1.55);
+const stockDrop=new THREE.Vector3(-5.05,0,-.45);
 function startWorkerDelivery(){if(workerBox||boxQueue.length>=30)return;workerBox=createBox(0,0,0);workerBox.scale.set(.8,.8,.8);workerBox.position.set(0,1.2,.35);worker.add(workerBox);workerState='toStock';}
 function updateWorker(dt,now){workerTimer+=dt;if(workerState==='toMachine'){worker.position.lerp(machinePickup,Math.min(1,dt*4.2));if(worker.position.distanceTo(machinePickup)<.12&&workerTimer>spawnInterval/1000){workerTimer=0;startWorkerDelivery();}}else if(workerState==='toStock'){const dir=new THREE.Vector3().subVectors(stockDrop,worker.position);const d=dir.length();if(d>.12){dir.normalize();worker.position.addScaledVector(dir,dt*4.4);workerBody.rotation.y=Math.atan2(dir.x,dir.z);const step=Math.sin(now*.014)*.35;workerLegs[0].rotation.x=step;workerLegs[1].rotation.x=-step;workerArms[0].rotation.x=-.65;workerArms[1].rotation.x=-.65;}else{if(workerBox){worker.remove(workerBox);addQueueBox(workerBox);workerBox=null;}workerState='toMachine';workerTimer=0;}}}
 
