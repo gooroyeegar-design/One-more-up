@@ -18,6 +18,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Download CC-licensed relaxing game music
+        run: |
+          mkdir -p public
+          curl --fail --location --retry 3 'https://upload.wikimedia.org/wikipedia/commons/1/12/03may2020-tobefree.mp3' --output public/music.mp3
+          test -s public/music.mp3
       - name: Install and bundle the 3D game
         run: |
           npm install
