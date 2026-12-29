@@ -39,3 +39,5 @@
 .music-toggle:active{transform:scale(.97)}
 .music-credit{position:absolute;z-index:11;bottom:5px;left:0;right:0;text-align:center;color:#53786a;font-size:8px;opacity:.65;pointer-events:none}
 @media(max-height:650px){.start-card{gap:8px;padding:16px 20px}.brand-mark{transform:scale(.8);margin:-4px auto}.game-title{font-size:25px}.player-name{padding:9px 12px}}
+
+.music-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
