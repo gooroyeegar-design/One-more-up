@@ -1,101 +1,79 @@
 import * as THREE from 'three';
 import './style.css';
 
-const $ = (id) => document.getElementById(id);
-const money = (n) => '$' + Math.floor(n).toLocaleString('en-US');
-const items = [
-  {id:'press',name:'Precision press',detail:'Steady output',base:15,income:1,shape:'press'},
-  {id:'conveyor',name:'Smart conveyor',detail:'Faster throughput',base:85,income:6,shape:'conveyor'},
-  {id:'reactor',name:'Core reactor',detail:'High-density power',base:520,income:32,shape:'reactor'},
-  {id:'assembler',name:'Auto assembler',detail:'Full automation',base:3200,income:180,shape:'assembler'}
-];
-const defaults = {cash:35,levels:[0,0,0,0],manual:0,total:0,last:Date.now()};
-let state = load();
-function load(){try{const raw=JSON.parse(localStorage.getItem('omu-save'));if(raw&&Array.isArray(raw.levels)&&raw.levels.length===4){return {...defaults,...raw,levels:raw.levels.map(v=>Math.max(0,Math.floor(Number(v)||0)))};}}catch{}return {...defaults};}
-function save(){state.last=Date.now();try{localStorage.setItem('omu-save',JSON.stringify(state));$('save-status').textContent='PROGRESS SAVED';}catch{$('save-status').textContent='SESSION ONLY';}}
-const elapsed=Math.min(8*60*60,Math.max(0,(Date.now()-(Number(state.last)||Date.now()))/1000));
-const initialRate=()=>items.reduce((s,it,i)=>s+it.income*state.levels[i],0);
-state.cash+=elapsed*initialRate();state.total+=elapsed*initialRate();
-let rate=initialRate(),toastTimer=0;
-function cost(i){return Math.ceil(items[i].base*Math.pow(1.17,state.levels[i]));}
-function notify(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1500);}
-function render(){
-  $('cash').textContent=money(state.cash);$('rate').innerHTML=money(rate)+' <small>/ sec</small>';
-  $('level').textContent=1+state.levels.reduce((a,b)=>a+b,0);
-  const milestone=500*Math.pow(2,Math.floor(Math.log2(Math.max(1,state.total/500)+1)));
-  const pct=Math.min(100,(state.total%milestone)/milestone*100);
-  $('progress').style.width=pct+'%';$('milestone').textContent=Math.floor(pct)+'%';
-  $('upgrades').innerHTML=items.map((it,i)=>{const c=cost(i),owned=state.levels[i];return '<button class="upgrade" data-index="'+i+'" '+(state.cash<c?'disabled':'')+'><span class="upgrade-art">'+['P','C','R','A'][i]+'</span><span class="upgrade-copy"><b>'+it.name+'</b><small>LVL '+owned+' · +'+money(it.income)+'/s</small></span><span class="upgrade-cost">'+money(c)+'</span></button>';}).join('');
-  $('boost-value').textContent='+'+money(Math.max(1,Math.floor(Math.max(1,rate)*2)));
-}
-$('upgrades').addEventListener('click',(event)=>{const button=event.target.closest('button[data-index]');if(!button)return;const i=Number(button.dataset.index);if(!Number.isInteger(i)||i<0||i>=items.length)return;const c=cost(i);if(state.cash<c)return;state.cash-=c;state.levels[i]++;rate+=items[i].income;notify(items[i].name+' upgraded');render();save();animateMachine(i);});
-$('boost').addEventListener('click',()=>{const gain=Math.max(1,Math.floor(Math.max(1,rate)*2));state.cash+=gain;state.total+=gain;state.manual++;render();notify('Production burst '+money(gain));pulseMachine();save();});
-let lastTick=Date.now();setInterval(()=>{const now=Date.now(),dt=Math.min(2,(now-lastTick)/1000);lastTick=now;const gain=rate*dt;state.cash+=gain;state.total+=gain;render();},250);
-setInterval(save,12000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
-window.addEventListener('pagehide',save);
-render();
-
-function createScene(){
-  const host=$('scene');let renderer,scene,camera,root,conveyorBelt,rotors=[],glows=[],machineMeshes=[];
-  try{
-    renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
-  }catch(error){host.innerHTML='<div style="position:absolute;inset:22% 12%;color:#aab8c6;text-align:center;font:12px system-ui">3D graphics are unavailable on this device.</div>';return;}
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;host.appendChild(renderer.domElement);
-  scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0a121c,.045);
-  camera=new THREE.PerspectiveCamera(34,host.clientWidth/host.clientHeight,.1,100);camera.position.set(7.5,6.2,10.5);camera.lookAt(0,1.25,0);
-  scene.add(new THREE.HemisphereLight(0xbad9e8,0x17212c,2.1));
-  const key=new THREE.DirectionalLight(0xffe1b4,3.2);key.position.set(4,8,5);scene.add(key);
-  const rim=new THREE.PointLight(0x54d9c8,22,13);rim.position.set(-4,3,2);scene.add(rim);
-  const warm=new THREE.PointLight(0xf1b866,13,9);warm.position.set(3,2,-3);scene.add(warm);
-  root=new THREE.Group();scene.add(root);
-  const mat=(color,metalness=0,roughness=.5,emissive=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:emissive?1.1:0});
-  const floor=new THREE.Mesh(new THREE.CylinderGeometry(5.2,5.2,.18,64),mat(0x182431,.65,.42));floor.position.y=-.12;root.add(floor);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(5.08,.025,8,100),new THREE.MeshBasicMaterial({color:0x4c9b9a}));ring.rotation.x=Math.PI/2;ring.position.y=-.015;root.add(ring);
-  for(let x=-4;x<=4;x+=1)for(let z=-4;z<=4;z+=1){const dot=new THREE.Mesh(new THREE.BoxGeometry(.025,.008,.025),mat(0x39515c,.2,.8));dot.position.set(x,-.018,z);root.add(dot);}
-  const platform=new THREE.Mesh(new THREE.BoxGeometry(5.5,.24,3.1),mat(0x263846,.72,.32));platform.position.set(0,.12,0);root.add(platform);
-  const railMat=mat(0x607987,.8,.25),dark=mat(0x101b25,.75,.3),steel=mat(0x849ba4,.85,.22),cyan=mat(0x48d5c1,.55,.24,0x125d55),gold=mat(0xe7b968,.7,.23,0x53330c);
-  function box(w,h,d,m,x,y,z,parent=root){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o;}
-  // Conveyor with a real moving belt and rollers.
-  box(3.4,.18,.86,dark,0,.36,-.55);conveyorBelt=box(3.15,.055,.72,mat(0x263b47,.4,.55),0,.48,-.55);
-  for(const x of [-1.55,1.55]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.82,24),steel);r.rotation.z=Math.PI/2;r.position.set(x,.49,-.55);root.add(r);rotors.push(r);}
-  for(let x=-1.3;x<=1.3;x+=.24)box(.025,.012,.69,railMat,x,.516,-.55);
-  box(3.55,.09,.08,railMat,0,.56,-.98);box(3.55,.09,.08,railMat,0,.56,-.12);
-  // Press tower: layered machined metal, piston, head.
-  const press=new THREE.Group();press.position.set(-1.85,.25,.75);root.add(press);
-  box(.95,.18,1.05,dark,0,0,0,press);box(.78,1.1,.82,railMat,0,.62,0,press);box(.62,.84,.7,steel,0,.68,0,press);box(.86,.12,.92,dark,0,1.2,0,press);
-  const piston=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.62,24),gold);piston.position.set(0,1.05,0);press.add(piston);box(.55,.14,.6,cyan,0,.66,0,press);
-  // Reactor: machined drum, glass core and rings.
-  const reactor=new THREE.Group();reactor.position.set(1.6,.35,.72);root.add(reactor);
-  const drum=new THREE.Mesh(new THREE.CylinderGeometry(.55,.62,1.15,48),steel);drum.position.y=.57;reactor.add(drum);
-  const core=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.8,32),new THREE.MeshPhysicalMaterial({color:0x66e8d7,metalness:.25,roughness:.12,emissive:0x1a9d8b,emissiveIntensity:2,transparent:true,opacity:.86}));core.position.y=.58;reactor.add(core);glows.push(core);
-  for(const y of [.2,.9]){const tor=new THREE.Mesh(new THREE.TorusGeometry(.58,.055,12,48),gold);tor.rotation.x=Math.PI/2;tor.position.y=y;reactor.add(tor);}
-  // Robotic arm assembled from real 3D primitives.
-  const robot=new THREE.Group();robot.position.set(.05,.25,1.2);root.add(robot);
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(.42,.48,.22,32),dark);base.position.y=.11;robot.add(base);
-  const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.28,24,18),gold);shoulder.position.set(0,.55,0);robot.add(shoulder);
-  const upper=box(.2,.9,.2,steel,0,.98,0,robot);upper.rotation.z=-.35;
-  const joint=new THREE.Mesh(new THREE.SphereGeometry(.17,20,16),cyan);joint.position.set(.16,1.36,0);robot.add(joint);
-  const fore=box(.16,.65,.16,railMat,.2,1.68,0,robot);fore.rotation.z=.28;
-  const claw=box(.4,.12,.18,gold,.29,2.02,0,robot);rotors.push(claw);
-  for(const x of [-.16,.16])box(.07,.3,.12,steel,.29+x,2.2,0,robot);
-  // Crates and floating indicator lamps.
-  for(let i=0;i<5;i++){const crate=box(.34,.32,.34,i%2?gold:cyan,-1.1+i*.52,.76,-.55);crate.rotation.y=i*.3;machineMeshes.push(crate);}
-  for(let i=0;i<7;i++){const post=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.5,12),i%2?gold:cyan);post.position.set(-2.3+i*.76,.9,-1.5);root.add(post);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),new THREE.MeshBasicMaterial({color:i%2?0xe9bb6a:0x63e1ce}));lamp.position.set(post.position.x,1.2,-1.5);root.add(lamp);glows.push(lamp);}
-  // Architectural light frame and distant backdrop.
-  const frameMat=new THREE.MeshStandardMaterial({color:0x34515c,metalness:.8,roughness:.3});
-  for(const x of [-2.5,2.5]){box(.09,3.6,.09,frameMat,x,1.75,-1.8);box(.09,3.6,.09,frameMat,x,1.75,1.7);}
-  box(5.1,.09,.09,frameMat,0,3.5,-1.8);
-  const halo=new THREE.Mesh(new THREE.TorusGeometry(1.5,.018,8,96),new THREE.MeshBasicMaterial({color:0x3e8b8d,transparent:true,opacity:.45}));halo.position.set(0,2.9,-1.75);scene.add(halo);
-  const stars=new THREE.Group();scene.add(stars);for(let i=0;i<70;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.012+Math.random()*.018,8,6),new THREE.MeshBasicMaterial({color:i%3?0x8cbdbd:0xe4bb78,transparent:true,opacity:.5}));s.position.set((Math.random()-.5)*18,1+Math.random()*7,-5-Math.random()*8);stars.add(s);}
-  const clock=new THREE.Clock();let t=0;
-  function animate(){requestAnimationFrame(animate);const dt=Math.min(.05,clock.getDelta());t+=dt;rotors.forEach((r,i)=>{if(i<2)r.rotation.x+=dt*1.7;else r.rotation.y+=dt*.5;});root.rotation.y=Math.sin(t*.18)*.035;robot.rotation.y=Math.sin(t*.9)*.12;press.position.y=.25+Math.sin(t*2)*.025;piston.position.y=1.05+Math.max(0,Math.sin(t*2.1))*.08;conveyorBelt.material.map?.offset?.set(t*.35,0);machineMeshes.forEach((m,i)=>{m.position.x=-1.1+((i*.52+t*.35)%2.6);m.rotation.y+=dt*.35;});glows.forEach((g,i)=>{g.material.emissiveIntensity=1.4+Math.sin(t*2+i)*.35;});renderer.render(scene,camera);}
-  animate();
-  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));};
-  if('ResizeObserver'in window)new ResizeObserver(resize).observe(host);else window.addEventListener('resize',resize);
-  window.addEventListener('pagehide',()=>{renderer.dispose();});
-  window.animateMachine=(i)=>{press.scale.setScalar(i===0?1.08:1);setTimeout(()=>press.scale.setScalar(1),180);};
-  window.pulseMachine=()=>{root.scale.setScalar(1.015);setTimeout(()=>root.scale.setScalar(1),160);};
-}
-createScene();
-window.animateMachine=window.animateMachine||(()=>{});window.pulseMachine=window.pulseMachine||(()=>{});
+const el=id=>document.getElementById(id);
+const fmt=n=>'$'+Math.floor(n).toLocaleString('en-US');
+const SAVE_KEY='omu-warehouse-v2';
+const defaults={cash:0,levels:{capacity:1,speed:1,machine:1},totalDelivered:0};
+let save={...defaults,levels:{...defaults.levels}};
+try{const old=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(old&&typeof old==='object')save={...defaults,...old,levels:{...defaults.levels,...old.levels}};}catch{}
+const costs={capacity:70,speed:90,machine:120};
+const titles={capacity:'Bigger carry stack',speed:'Faster movement',machine:'Faster box machine'};
+const descriptions={capacity:'Carry more boxes on each trip.',speed:'Move around the warehouse faster.',machine:'The machine produces boxes more quickly.'};
+let running=false, cash=save.cash, carried=0, totalDelivered=save.totalDelivered, boxQueue=[], lastSpawn=0, spawnInterval=2800;
+let toastTimer=0, lastFrame=0, lastSave=0;
+const sceneHost=el('scene');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4c7);scene.fog=new THREE.Fog(0x9fc4c7,24,48);
+const camera=new THREE.PerspectiveCamera(43,1,.1,100);camera.position.set(7,9,11);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;sceneHost.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe9f6f3,0x63736e,2.0));
+const sun=new THREE.DirectionalLight(0xffe5c4,2.7);sun.position.set(-7,13,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;scene.add(sun);
+const mat=(color,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const materials={floor:mat(0xd7d1bd),wall:mat(0xe6dfcc),dark:mat(0x344650),steel:mat(0x80949a,.35,.55),orange:mat(0xf29a50),green:mat(0x69b98a),blue:mat(0x5b9ec1),box:mat(0xc78e54),tape:mat(0xe7c36f)};
+function addBox(parent,w,h,d,material,x,y,z,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m;}
+function makeLabel(text,color='#ffffff'){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const c=canvas.getContext('2d');c.fillStyle='rgba(20,35,43,.88)';c.roundRect(4,4,504,120,24);c.fill();c.font='bold 42px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.fillText(text,256,66);const tex=new THREE.CanvasTexture(canvas);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.55),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));return mesh;}
+const floor=addBox(scene,24,.25,20,materials.floor,0,-.2,0,false);floor.receiveShadow=true;
+for(let x=-11;x<=11;x+=1){const line=addBox(scene,.025,.012,19,mat(0xc3bda9),x,-.065,0,false);}
+for(let z=-9;z<=9;z+=1){addBox(scene,23,.012,.025,mat(0xc3bda9),0,-.064,z,false);}
+function makeWall(x,z,w,d,h=2.5){addBox(scene,w,h,d,materials.wall,x,h/2-.1,z,false);}
+// warehouse perimeter with a broad open front
+makeWall(0,-9.5,24,.35,3);makeWall(-11.8,0,.35,19,3);makeWall(11.8,0,.35,19,3);
+for(let x=-10;x<=10;x+=5){addBox(scene,.2,3,.2,materials.dark,x,1.35,-9.25,false);addBox(scene,.2,3,.2,materials.dark,x,1.35,9.25,false);}
+const machine=new THREE.Group();machine.position.set(-7,0,-3);scene.add(machine);
+addBox(machine,2.5,1.35,2.2,materials.dark,0,.68,0);addBox(machine,2.15,.18,1.85,materials.steel,0,1.4,0);addBox(machine,1.5,.75,1.15,materials.orange,0,1.83,-.05);addBox(machine,1.15,.12,1.3,materials.dark,0,2.27,0);
+for(let i=0;i<3;i++){const roller=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,1.7,16),materials.steel);roller.rotation.z=Math.PI/2;roller.position.set(.35,1.1,1.22+i*.25);machine.add(roller);}
+const belt=addBox(machine,2.0,.12,.65,materials.dark,0,.9,1.05);const machineLabel=makeLabel('BOX MAKER','#ffbd7b');machineLabel.position.set(0,2.65,0);machine.add(machineLabel);
+const buyer=new THREE.Group();buyer.position.set(7,0,-2);scene.add(buyer);
+addBox(buyer,3.2,1.1,2.1,materials.green,0,.55,0);addBox(buyer,3.3,.12,2.2,materials.dark,0,1.15,0);addBox(buyer,2.7,.8,.14,materials.orange,0,1.58,-.9);const buyerLabel=makeLabel('BUYER DROP-OFF','#a6f0bd');buyerLabel.position.set(0,2.35,0);buyer.add(buyerLabel);
+const stackZone=new THREE.Mesh(new THREE.CircleGeometry(1.3,40),new THREE.MeshBasicMaterial({color:0xf6a15c,transparent:true,opacity:.17,side:THREE.DoubleSide}));stackZone.rotation.x=-Math.PI/2;stackZone.position.set(0,.005,0);scene.add(stackZone);
+function makeRack(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);for(const xx of [-.8,.8]){addBox(g,.12,2.4,.12,materials.orange,xx,1.2,0);addBox(g,.12,2.4,.12,materials.orange,xx,1.2,-1.5);}for(const y of [.55,1.3,2.05]){addBox(g,1.8,.12,1.65,materials.steel,0,y,-.75);for(let i=0;i<3;i++)addBox(g,.42,.38,.42,i===1?materials.blue:materials.box,-.55+i*.55,y+.25,-.75);}return g;}
+makeRack(-9,5);makeRack(9,5);
+const player=new THREE.Group();scene.add(player);player.position.set(-2,0,5);
+const body=new THREE.Group();player.add(body);
+const skin=mat(0xd79b72),shirt=mat(0x387e86),pants=mat(0x283c54),shoe=mat(0x20252a);
+addBox(body,.62,.8,.38,shirt,0,1.15,0);const head=new THREE.Mesh(new THREE.SphereGeometry(.24,20,16),skin);head.position.y=1.72;head.castShadow=true;body.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.245,20,10,0,Math.PI*2,0,Math.PI*.55),mat(0x3b2b25));hair.position.y=1.82;body.add(hair);
+const legs=[];for(const x of [-.18,.18]){const leg=addBox(body,.2,.65,.23,pants,x,.45,0);const foot=addBox(body,.23,.14,.38,shoe,x,.12,.07);legs.push({leg,foot});}
+const arms=[];for(const x of [-.42,.42]){const arm=addBox(body,.17,.62,.18,skin,x,1.15,0);arms.push(arm);}
+const carriedGroup=new THREE.Group();player.add(carriedGroup);
+const prompt=makeLabel('');prompt.scale.set(.01,.01,.01);scene.add(prompt);
+function createBox(x,y,z){const g=new THREE.Group();addBox(g,.48,.42,.45,materials.box,0,.21,0);addBox(g,.07,.425,.46,materials.tape,0,.21,0);addBox(g,.48,.03,.03,materials.tape,0,.43,0);g.position.set(x,y,z);scene.add(g);return g;}
+function addQueueBox(){if(boxQueue.length>=18)return;const idx=boxQueue.length;const b=createBox(-7.1,.12,-1.3+(idx%3)*.52);b.userData={index:idx};boxQueue.push(b);}
+for(let i=0;i<7;i++)addQueueBox();
+function refreshStack(){carriedGroup.clear();const count=Math.min(carried,save.levels.capacity);for(let i=0;i<count;i++){const b=createBox(0,0,0);b.scale.set(.72,.72,.72);b.position.set((i%2)*.27-.13,1.95+Math.floor(i/2)*.3,0);b.rotation.y=(i%2)*.15;carriedGroup.add(b);}}
+function showToast(msg){const t=el('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1450);}
+function saveGame(){save.cash=cash;save.totalDelivered=totalDelivered;try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch{}}
+function renderHud(){el('cash').textContent=fmt(cash);const atMachine=distance(player.position,machine.position)<3.2;const atBuyer=distance(player.position,buyer.position)<3.5;if(atMachine){el('mission').textContent=carried>=save.levels.capacity?'Carry full — go to buyers':'Collect boxes from the machine';el('task').textContent='Press WORK to load boxes onto your stack.';}else if(atBuyer){el('mission').textContent=carried?'Deliver your boxes':'Ready for another load';el('task').textContent=carried?'Press WORK to sell your boxes and earn cash.':'Go back to the box machine.';}else{el('mission').textContent=carried?'Take the boxes to the buyer area':'Go to the box machine';el('task').textContent=carried?carried+' boxes in your arms. Deliver them to get paid.':'Use the joystick to move around the warehouse.';}renderUpgrades();}
+function renderUpgrades(){const list=el('upgrade-list');list.innerHTML=Object.keys(titles).map(key=>{const level=save.levels[key],cost=Math.floor(costs[key]*Math.pow(1.65,level-1));const icon={capacity:'▦',speed:'➜',machine:'▤'}[key];const detail={capacity:'Carry '+(level*3)+' boxes · next level '+((level+1)*3),speed:'Movement speed level '+level,machine:'Box production level '+level}[key];return '<div class="upgrade-row"><div class="upgrade-icon">'+icon+'</div><div class="upgrade-copy"><b>'+titles[key]+' · LV '+level+'</b><small>'+detail+'</small></div><button class="buy" data-upgrade="'+key+'" '+(cash<cost?'disabled':'')+'>'+fmt(cost)+'</button></div>';}).join('');}
+function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
+function interact(){if(!running)return;const dm=distance(player.position,machine.position),db=distance(player.position,buyer.position);if(dm<3.25){const room=save.levels.capacity-carried;if(room<=0){showToast('Your arms are full. Deliver the boxes!');return;}const amount=Math.min(room,boxQueue.length);for(let i=0;i<amount;i++){const b=boxQueue.shift();scene.remove(b);carried++;}refreshStack();for(let i=0;i<amount;i++)addQueueBox();showToast(amount?'Collected '+amount+' boxes':'Machine is producing boxes.');renderHud();}else if(db<3.5){if(!carried){showToast('Nothing to deliver yet.');return;}const amount=carried;const earned=amount*18;cash+=earned;totalDelivered+=amount;carried=0;refreshStack();showToast('Delivery complete  +'+fmt(earned));renderHud();saveGame();}else{showToast('Move closer to the machine or buyer area.');}}
+el('interact').addEventListener('click',interact);
+el('start-button').addEventListener('click',()=>{running=true;el('start-screen').classList.add('hidden');showToast('Your warehouse is open!');});
+el('shop-toggle').addEventListener('click',()=>el('upgrade-drawer').classList.add('open'));
+el('close-shop').addEventListener('click',()=>el('upgrade-drawer').classList.remove('open'));
+el('upgrade-list').addEventListener('click',e=>{const b=e.target.closest('[data-upgrade]');if(!b)return;const key=b.dataset.upgrade,level=save.levels[key],cost=Math.floor(costs[key]*Math.pow(1.65,level-1));if(cash<cost)return;cash-=cost;save.levels[key]++;if(key==='capacity')refreshStack();if(key==='machine')spawnInterval=Math.max(650,2800-(save.levels.machine-1)*250);showToast(titles[key]+' upgraded!');renderHud();saveGame();});
+let joy={x:0,y:0,active:false,pointer:null};const joyEl=el('joystick'),stick=el('stick');
+function setJoy(e){const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=36,len=Math.hypot(dx,dy)||1,k=Math.min(1,max/len);joy.x=dx/len*k;joy.y=dy/len*k;stick.style.transform='translate('+joy.x*36+'px,'+joy.y*36+'px)';}
+joyEl.addEventListener('pointerdown',e=>{e.preventDefault();joy.active=true;joy.pointer=e.pointerId;joyEl.setPointerCapture(e.pointerId);setJoy(e);});
+joyEl.addEventListener('pointermove',e=>{if(joy.active&&e.pointerId===joy.pointer)setJoy(e);});
+function endJoy(e){if(e.pointerId!==joy.pointer)return;joy.active=false;joy.pointer=null;joy.x=0;joy.y=0;stick.style.transform='translate(0,0)';}
+joyEl.addEventListener('pointerup',endJoy);joyEl.addEventListener('pointercancel',endJoy);
+const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '||e.key==='Enter')interact();});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function resize(){const w=sceneHost.clientWidth,h=sceneHost.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+window.addEventListener('resize',resize);resize();
+const clock=new THREE.Clock();
+function animate(now){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(running){let ix=joy.x,iz=joy.y;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}const speed=3.25+(save.levels.speed-1)*.42;player.position.x+=ix*speed*dt;player.position.z+=iz*speed*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2);if(len>.08){body.rotation.y=Math.atan2(ix,iz);const walk=Math.sin(now*.012)*.18;legs[0].leg.rotation.x=walk;legs[1].leg.rotation.x=-walk;arms[0].rotation.x=-walk*.7;arms[1].rotation.x=walk*.7;}else{legs.forEach(v=>v.leg.rotation.x=THREE.MathUtils.damp(v.leg.rotation.x,0,9,dt));}if(now-lastSpawn>spawnInterval){lastSpawn=now;if(boxQueue.length<18)addQueueBox();}if(now-lastSave>5000){lastSave=now;saveGame();}renderHud();}const target=new THREE.Vector3(player.position.x+5.5,7.6,player.position.z+8.8);camera.position.lerp(target,.055);camera.lookAt(player.position.x,0.7,player.position.z-1.0);renderer.render(scene,camera);}
+requestAnimationFrame(animate);
+renderHud();saveGame();
+window.addEventListener('pagehide',saveGame);
