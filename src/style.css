@@ -118,3 +118,22 @@ button,input{font-family:inherit}
 .customer-portrait{display:block;width:100%;height:100%;object-fit:cover}
 .buyer-avatar canvas{display:none!important}
 @media(max-height:650px){.dialog-mascot{width:78px;height:78px}.success-mascot{width:88px;height:88px}}
+
+/* Full-bleed welcoming supermarket scene and mascot-led name card. */
+.start-screen{overflow:hidden;isolation:isolate;background:linear-gradient(145deg,#b7eddb 0%,#fff2c9 48%,#f8b39c 100%);}
+.start-screen:before{content:"";position:absolute;inset:0;z-index:-3;background:linear-gradient(180deg,#f9fff0aa,#b5e6d688),repeating-linear-gradient(90deg,transparent 0 74px,#ffffff24 75px 77px),linear-gradient(135deg,#b9eddd,#f9e9b9 55%,#f5ad9a);}
+.start-screen:after{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#c0f0dc40,#fff9e340 45%,#ffc1a340);backdrop-filter:blur(1px);}
+.home-scene-art{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;}
+.home-scene-art>img{position:absolute;left:50%;bottom:-8%;transform:translateX(-50%);width:min(92vw,620px);height:110%;object-fit:cover;object-position:42% center;opacity:.30;filter:saturate(1.12) blur(.3px);mask-image:linear-gradient(180deg,transparent 0%,#000 17%,#000 88%,transparent 100%);}
+.home-customer{position:absolute;bottom:12%;width:62px;height:112px;border-radius:28px 28px 15px 15px;box-shadow:0 10px 22px #3c745a25;border:3px solid #fff8;background:linear-gradient(180deg,#e8a17d 0 35%,#78b7d0 36% 100%);}
+.home-customer:before{content:"";position:absolute;width:42px;height:42px;left:7px;top:-28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe0c5,#b9775c);box-shadow:0 -7px 0 3px #4d342e;}
+.home-customer-one{left:5%;transform:scale(.85);background:linear-gradient(#d8a078 0 35%,#78b7d0 36%);}
+.home-customer-two{right:5%;transform:scale(.94);background:linear-gradient(#edc19a 0 35%,#e7a06d 36%);}
+.home-customer-three{right:16%;bottom:8%;transform:scale(.65);background:linear-gradient(#b97a59 0 35%,#8b9dcf 36%);}
+.start-card{position:relative;z-index:2;background:linear-gradient(155deg,#fffef4f2,#f4fff3ed);backdrop-filter:blur(16px);box-shadow:0 12px 0 #83c9a5,0 28px 90px #365d4a48;}
+.brand-mark{width:104px;height:104px;}
+.dialog-mascot.name-mascot{position:absolute;z-index:3;top:-105px;left:50%;transform:translateX(-50%);width:180px;height:160px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 10px #567c6030);}
+.name-dialog{margin-top:54px;overflow:visible;}
+.name-dialog .dialog-kicker{margin-top:3px;}
+.name-dialog .primary-action{position:relative;z-index:4;}
+@media(max-height:650px){.home-customer{display:none}.home-scene-art>img{height:105%;width:min(85vw,520px)}.dialog-mascot.name-mascot{top:-80px;width:140px;height:125px}.name-dialog{margin-top:40px}}
