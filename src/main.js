@@ -247,7 +247,14 @@ function serveCustomers(dt){
 for(let i=0;i<3;i++)addCustomer();
 function interact(){}
 el('interact')?.remove();
-el('start-button').addEventListener('click',()=>{running=true;el('start-screen').classList.add('hidden');try{const C=window.AudioContext||window.webkitAudioContext;if(C){const ctx=playCoinSound.ctx||(playCoinSound.ctx=new C());ctx.resume();}}catch{}});
+const nameInput=el('player-name');
+if(nameInput){nameInput.value=playerName;nameInput.addEventListener('input',()=>{playerName=nameInput.value.trim().slice(0,18);try{localStorage.setItem(NAME_KEY,playerName);}catch{}});}
+const music=el('bg-music'),musicButton=el('music-toggle');
+let musicOn=true;
+function updateMusicButton(){if(musicButton){musicButton.textContent=musicOn?'MUSIC ON':'MUSIC OFF';musicButton.setAttribute('aria-pressed',String(musicOn));}}
+musicButton?.addEventListener('click',async()=>{musicOn=!musicOn;if(music){if(musicOn){try{await music.play();}catch{}}else music.pause();}updateMusicButton();});
+updateMusicButton();
+el('start-button').addEventListener('click',async()=>{playerName=nameInput?.value.trim().slice(0,18)||'Player';try{localStorage.setItem(NAME_KEY,playerName);}catch{};const greeting=el('welcome-name');if(greeting)greeting.textContent='WELCOME, '+playerName.toUpperCase();running=true;el('start-screen').classList.add('hidden');try{const C=window.AudioContext||window.webkitAudioContext;if(C){const ctx=playCoinSound.ctx||(playCoinSound.ctx=new C());ctx.resume();}}catch{};if(musicOn&&music){try{await music.play();}catch{}}});
 el('shop-toggle').addEventListener('click',()=>el('upgrade-drawer').classList.add('open'));
 el('close-shop').addEventListener('click',()=>el('upgrade-drawer').classList.remove('open'));
 el('upgrade-list').addEventListener('click',e=>{const b=e.target.closest('[data-upgrade]');if(!b)return;const key=b.dataset.upgrade,level=save.levels[key],cost=Math.floor(costs[key]*Math.pow(1.65,level-1));if(cash<cost)return;cash-=cost;save.levels[key]++;if(key==='capacity')refreshStack();if(key==='machine')spawnInterval=Math.max(650,2800-(save.levels.machine-1)*250);renderHud();renderUpgrades();saveGame();});
