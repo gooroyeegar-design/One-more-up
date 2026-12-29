@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#79d9c2"/><stop offset=".55" stop-color="#bcebcf"/><stop offset="1" stop-color="#f7d6a4"/></linearGradient>
+ <linearGradient id="box" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd58b"/><stop offset="1" stop-color="#dc914d"/></linearGradient>
+ <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff9a7e"/><stop offset="1" stop-color="#ec675b"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd9b2"/><stop offset="1" stop-color="#eaa47d"/></linearGradient>
+ <linearGradient id="cart" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#46c5a0"/><stop offset="1" stop-color="#16866d"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="13"/><feOffset dy="12"/><feComponentTransfer><feFuncA type="linear" slope=".2"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="18" y="18" width="476" height="476" rx="112" fill="url(#bg)"/>
+<circle cx="254" cy="255" r="188" fill="#fff9e8" opacity=".58"/>
+<g opacity=".9" fill="#fff4c6"><path d="M93 112l9 22 22 9-22 9-9 22-9-22-22-9 22-9z"/><path d="M407 112l7 17 17 7-17 7-7 17-7-17-17-7 17-7z"/><circle cx="116" cy="332" r="7"/><circle cx="405" cy="350" r="6"/></g>
+<g filter="url(#shadow)">
+ <!-- hand truck -->
+ <path d="M171 195c-10-3-18 4-18 14v184c0 12 8 20 20 20h251" fill="none" stroke="#167d68" stroke-width="19" stroke-linecap="round"/>
+ <path d="M162 387h265" fill="none" stroke="url(#cart)" stroke-width="24" stroke-linecap="round"/>
+ <circle cx="225" cy="427" r="29" fill="#344b49"/><circle cx="225" cy="427" r="12" fill="#d7e8d7"/>
+ <circle cx="397" cy="427" r="29" fill="#344b49"/><circle cx="397" cy="427" r="12" fill="#d7e8d7"/>
+ <!-- parcels -->
+ <g stroke="#fff0cf" stroke-width="8" stroke-linejoin="round">
+  <path d="M251 94h107l27 25v93H224v-93z" fill="url(#box)"/>
+  <path d="M224 119l80 32 81-32" fill="none" stroke="#d48a4b" stroke-width="6"/>
+  <path d="M296 96v113" fill="none" stroke="#fff0c9" stroke-width="15"/>
+  <path d="M321 224h122l25 26v101H295V250z" fill="url(#box)"/>
+  <path d="M295 250l87 33 86-33" fill="none" stroke="#d48a4b" stroke-width="6"/>
+  <path d="M378 225v126" fill="none" stroke="#fff0c9" stroke-width="16"/>
+  <path d="M225 304h133l26 25v65H198v-65z" fill="url(#box)"/>
+  <path d="M198 329l93 34 93-34" fill="none" stroke="#d48a4b" stroke-width="6"/>
+  <path d="M291 305v87" fill="none" stroke="#fff0c9" stroke-width="15"/>
+ </g>
+ <!-- worker body and legs -->
+ <path d="M67 352c9-60 40-91 98-91 48 0 77 31 85 91l-18 51H83z" fill="url(#shirt)" stroke="#fff3df" stroke-width="9"/>
+ <path d="M100 386l-8 41c-2 15 9 26 24 26h43c12 0 20-8 20-20v-47z" fill="#e96d5f"/>
+ <path d="M93 440h70" stroke="#fff5e4" stroke-width="15" stroke-linecap="round"/>
+ <path d="M196 385l-5 43c-2 15 8 25 23 25h36c13 0 21-9 21-21v-47z" fill="#ed7a66"/>
+ <path d="M205 440h57" stroke="#fff5e4" stroke-width="15" stroke-linecap="round"/>
+ <!-- reaching arm -->
+ <path d="M188 302c31-29 52-43 77-45 19-1 29 11 26 25-2 12-13 18-28 18l-42 28" fill="none" stroke="#f2b48c" stroke-width="25" stroke-linecap="round"/>
+ <path d="M179 303l26 17" stroke="#fff1dd" stroke-width="6" stroke-linecap="round"/>
+ <!-- head -->
+ <path d="M82 194c0-67 39-112 100-112 57 0 94 43 94 107v46c0 62-41 102-98 102-56 0-96-41-96-100z" fill="url(#skin)" stroke="#fff3e0" stroke-width="9"/>
+ <!-- hair -->
+ <path d="M75 205c-5-79 39-137 108-137 62 0 103 42 102 111-20-27-43-40-76-42-32-2-58 11-80 35-18 20-31 37-54 33z" fill="#704535"/>
+ <path d="M85 147c8-57 47-91 104-91 35 0 64 16 81 43-40-8-68 2-94 21-23 17-49 31-91 27z" fill="#2f9d7d" stroke="#fff4df" stroke-width="8"/>
+ <path d="M94 141c13-34 42-57 80-63" fill="none" stroke="#72d8b5" stroke-width="10" stroke-linecap="round"/>
+ <!-- face -->
+ <ellipse cx="139" cy="220" rx="10" ry="15" fill="#fff"/><ellipse cx="206" cy="220" rx="10" ry="15" fill="#fff"/>
+ <circle cx="142" cy="222" r="6" fill="#39494a"/><circle cx="209" cy="222" r="6" fill="#39494a"/>
+ <path d="M162 265c14 15 32 15 46 0" fill="none" stroke="#a84e48" stroke-width="8" stroke-linecap="round"/>
+ <ellipse cx="115" cy="253" rx="17" ry="9" fill="#ee9c8b" opacity=".6"/><ellipse cx="231" cy="253" rx="17" ry="9" fill="#ee9c8b" opacity=".6"/>
+ <!-- hand on trolley -->
+ <path d="M250 284c10-8 22-6 29 4 7 11 2 23-9 29l-23 10-16-25z" fill="url(#skin)" stroke="#fff1df" stroke-width="6"/>
+</g>
+</svg>
