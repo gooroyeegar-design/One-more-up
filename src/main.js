@@ -114,13 +114,19 @@ addShelfSign(-9,3.55,'SNACKS','#ffe7a2');addShelfSign(9,3.55,'DRINKS','#d7f4ff')
 addShelfSign(-4.5,-7.2,'GROCERIES','#fff0b8');addShelfSign(0,-7.2,'HOME','#d7f4ff');addShelfSign(4.5,-7.2,'TOYS','#ffe0dc');
 const cashPiles=[];
 function makeCashPile(value,index){
- const group=new THREE.Group(),green=mat(0x39b96b,.65),edge=mat(0x16864a,.7),band=mat(0xd5f5df,.6);
- const bundles=Math.max(2,Math.min(7,Math.ceil(value/30)));
+ const group=new THREE.Group(),green=mat(0x31b765,.52),edge=mat(0x167f45,.72),paper=mat(0xc9f4d5,.82),ink=mat(0xeffff2,.65);
+ const bundles=Math.max(2,Math.min(6,Math.ceil(value/30)));
+ const shape=new THREE.Shape();shape.moveTo(-.18,-.095);shape.lineTo(.15,-.095);shape.quadraticCurveTo(.19,-.095,.19,-.055);shape.lineTo(.19,.055);shape.quadraticCurveTo(.19,.095,.15,.095);shape.lineTo(-.15,.095);shape.quadraticCurveTo(-.19,.095,-.19,.055);shape.lineTo(-.19,-.055);shape.quadraticCurveTo(-.19,-.095,-.15,-.095);shape.closePath();
  for(let i=0;i<bundles;i++){
-  const x=(i%3)*.22-.22,z=Math.floor(i/3)*.2-.1,y=.055+(i%2)*.045;
-  addBox(group,.34,.065,.19,edge,x,y,z);addBox(group,.32,.055,.18,green,x,y+.025,z);addBox(group,.055,.058,.185,band,x,y+.028,z);
+  const bundle=new THREE.Group(),notes=3+(i%3);
+  for(let n=0;n<notes;n++){
+   const note=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.012,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.008,bevelThickness:.004}),n%2?paper:green);
+   note.position.set(0,n*.016,0);note.rotation.x=-Math.PI/2;bundle.add(note);
+  }
+  const bandMesh=new THREE.Mesh(new THREE.BoxGeometry(.055,.012,.2),ink);bandMesh.position.set(0,notes*.008,.005);bundle.add(bandMesh);
+  bundle.position.set((i%3)*.25-.25,0,Math.floor(i/3)*.22-.11);bundle.rotation.y=(i%2)*.09;group.add(bundle);
  }
- group.position.set(5.15+(index%3)*.52,0,-.05+Math.floor(index/3)*.5);
+ group.position.set(5.15+(index%3)*.55,0,-.05+Math.floor(index/3)*.55);
  group.rotation.y=(index%3-.8)*.12;scene.add(group);
  const pile={group,value,age:0};cashPiles.push(pile);return pile;
 }
