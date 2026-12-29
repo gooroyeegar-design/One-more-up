@@ -110,3 +110,11 @@ button,input{font-family:inherit}
 @media(max-height:650px){.start-card{gap:10px;padding:19px 20px}.brand-mark{width:106px;height:106px;margin:0 auto}.game-title{font-size:27px}.home-stats{gap:7px}.start-card #start-button,.google-signin{padding:12px}.name-dialog,.settings-dialog,.buyer-dialog{padding:18px}.buyer-avatar{width:145px;height:145px}.buyer-avatar canvas{width:145px!important;height:145px!important}}
 
 .settings-button{display:grid;place-items:center}.settings-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Illustrated 2D customer portraits and the recurring delivery-girl mascot. */
+.dialog-mascot{display:block;width:104px;height:104px;object-fit:contain;margin:0 auto 10px;filter:drop-shadow(0 7px 9px #567c6030);animation:mark-bob 4s ease-in-out infinite}
+.success-mascot{width:118px;height:118px;margin-bottom:0}
+.buyer-avatar{display:grid;place-items:center;background:#e2f5e9}
+.customer-portrait{display:block;width:100%;height:100%;object-fit:cover}
+.buyer-avatar canvas{display:none!important}
+@media(max-height:650px){.dialog-mascot{width:78px;height:78px}.success-mascot{width:88px;height:88px}}
