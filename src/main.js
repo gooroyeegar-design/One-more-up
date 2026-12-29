@@ -57,6 +57,14 @@ addBox(buyer,.9,.18,.65,mat(0x425a61),-.65,1.22,-.25);
 addBox(buyer,.58,.12,.42,mat(0x243c43),-.65,1.36,-.25);
 const tillScreen=addBox(buyer,.38,.025,.25,mat(0x9fe6c3),-.65,1.43,-.25);tillScreen.rotation.x=-.2;
 const buyerLabel=makeLabel('CHECKOUT','#a6f0bd');buyerLabel.rotation.x=-Math.PI/2;buyerLabel.position.set(0,2.05,0);buyer.add(buyerLabel);
+const cashier=new THREE.Group();cashier.position.set(1.0,0,-.85);buyer.add(cashier);
+const cashierSkin=mat(0xe9b78d),cashierHairMat=mat(0x5a4036),cashierTop=mat(0x4b9d92),cashierApron=mat(0xf6d18a);
+addBox(cashier,.52,.68,.32,cashierTop,0,1.02,0);
+addBox(cashier,.38,.48,.08,cashierApron,0,.98,.19);
+const cashierHead=new THREE.Mesh(new THREE.SphereGeometry(.24,20,16),cashierSkin);cashierHead.position.y=1.62;cashier.add(cashierHead);
+const cashierHair=new THREE.Mesh(new THREE.SphereGeometry(.25,20,12,0,Math.PI*2,0,Math.PI*.55),cashierHairMat);cashierHair.position.y=1.72;cashier.add(cashierHair);
+for(const ex of [-.075,.075){const eye=new THREE.Mesh(new THREE.SphereGeometry(.022,10,8),mat(0x3c4140));eye.position.set(ex,1.64,.215);cashier.add(eye);}
+for(const x of [-.34,.34]){const arm=capsule(cashier,.075,.28,cashierTop,x,1.05,.03);arm.rotation.z=x<0?-.3:.3;}
 const stackZone=new THREE.Mesh(new THREE.CircleGeometry(1.3,40),new THREE.MeshBasicMaterial({color:0xf6a15c,transparent:true,opacity:.17,side:THREE.DoubleSide}));stackZone.rotation.x=-Math.PI/2;stackZone.position.set(0,.005,0);scene.add(stackZone);
 
 // Soft, toy-like warehouse dressing: pastel stations, windows, plants and warm lamps.
