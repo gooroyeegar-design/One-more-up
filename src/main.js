@@ -66,7 +66,29 @@ function addPlant(x,z){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.
 addPlant(-10,7.5);addPlant(10,7.5);addPlant(-10,-6.5);addPlant(10,-6.5);
 for(const x of [-4,0,4]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),new THREE.MeshStandardMaterial({color:0xffedbf,emissive:0xffd88b,emissiveIntensity:.8}));lamp.position.set(x,2.65,-6.5);scene.add(lamp);}
 
-function makeRack(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);for(const xx of [-.8,.8]){addBox(g,.12,2.4,.12,materials.orange,xx,1.2,0);addBox(g,.12,2.4,.12,materials.orange,xx,1.2,-1.5);}for(const y of [.55,1.3,2.05]){addBox(g,1.8,.12,1.65,materials.steel,0,y,-.75);for(let i=0;i<3;i++)addBox(g,.42,.38,.42,i===1?materials.blue:materials.box,-.55+i*.55,y+.25,-.75);}return g;}
+function makeRack(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const frame=mat(0x4b9d92),shelfTop=mat(0xf2d8ae);
+ const productMats=[mat(0xf28a69),mat(0x70b9dc),mat(0xf2c45f),mat(0x8cc88d),mat(0xb89be0),mat(0xf1a5c0)];
+ for(const xx of [-.9,.9]){addBox(g,.13,2.35,.13,frame,xx,1.18,0);addBox(g,.13,2.35,.13,frame,xx,1.18,-1.55);}
+ for(const y of [.52,1.24,1.96]){
+  addBox(g,2,.13,1.72,shelfTop,0,y,-.78);
+  addBox(g,1.96,.08,.08,frame,0,y+.09,.06);
+  for(let i=0;i<5;i++){
+   const x=-.76+i*.38,material=productMats[(i+Math.round(y*2)+Math.round(x*2)+12)%productMats.length];
+   if(i%2===0){
+    const can=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.35,14),material);
+    can.position.set(x,y+.31,-.78);can.castShadow=true;g.add(can);
+    addBox(g,.18,.035,.18,mat(0xffe9b7),x,y+.5,-.78,false);
+   }else{
+    addBox(g,.29,.38,.3,material,x,y+.31,-.78);
+    addBox(g,.2,.045,.31,mat(0xffe4a5),x,y+.51,-.78,false);
+   }
+  }
+ }
+ addBox(g,2.08,.25,.18,mat(0x4b9d92),0,2.22,.02);
+ return g;
+}
 makeRack(-9,5);makeRack(9,5);
 makeRack(-4.5,-6.3);makeRack(0,-6.3);makeRack(4.5,-6.3);
 function addShelfSign(x,z,text,color){
