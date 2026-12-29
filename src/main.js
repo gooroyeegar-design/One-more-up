@@ -10,11 +10,11 @@ try{const old=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(old&&typeof 
 const costs={capacity:70,speed:90,machine:120};
 const titles={capacity:'Bigger carry stack',speed:'Faster movement',machine:'Faster box machine'};
 const descriptions={capacity:'Carry more boxes on each trip.',speed:'Move around the warehouse faster.',machine:'The machine produces boxes more quickly.'};
-let running=false, cash=save.cash, carried=0, totalDelivered=save.totalDelivered, boxQueue=[], lastSpawn=0, spawnInterval=2800;
+let running=false, cash=save.cash, carried=0, totalDelivered=save.totalDelivered, boxQueue=[], spawnInterval=2800, deliveryLock=false, pickupAccumulator=0;
 let toastTimer=0, lastFrame=0, lastSave=0, lastMission=0;
 const sceneHost=el('scene');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4c7);scene.fog=new THREE.Fog(0x9fc4c7,24,48);
-const camera=new THREE.OrthographicCamera(-12,12,12,-12,.1,100);camera.position.set(0,36,0.001);camera.up.set(0,0,-1);camera.lookAt(0,0,0);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xc4e6e2);scene.fog=new THREE.Fog(0xc4e6e2,30,58);
+const camera=new THREE.OrthographicCamera(-12,12,12,-12,.1,100);camera.position.set(0,33,0.001);camera.up.set(0,0,-1);camera.lookAt(0,0,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;sceneHost.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe9f6f3,0x63736e,2.0));
@@ -41,11 +41,14 @@ function makeRack(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add
 makeRack(-9,5);makeRack(9,5);
 const player=new THREE.Group();scene.add(player);player.position.set(-2,0,5);
 const body=new THREE.Group();player.add(body);
-const skin=mat(0xd79b72),shirt=mat(0x387e86),pants=mat(0x283c54),shoe=mat(0x20252a);
-addBox(body,.62,.8,.38,shirt,0,1.15,0);const head=new THREE.Mesh(new THREE.SphereGeometry(.24,20,16),skin);head.position.y=1.72;head.castShadow=true;body.add(head);
-const hair=new THREE.Mesh(new THREE.SphereGeometry(.245,20,10,0,Math.PI*2,0,Math.PI*.55),mat(0x3b2b25));hair.position.y=1.82;body.add(hair);
-const legs=[];for(const x of [-.18,.18]){const leg=addBox(body,.2,.65,.23,pants,x,.45,0);const foot=addBox(body,.23,.14,.38,shoe,x,.12,.07);legs.push({leg,foot});}
-const arms=[];for(const x of [-.42,.42]){const arm=addBox(body,.17,.62,.18,skin,x,1.15,0);arms.push(arm);}
+const skin=mat(0xf0bd91),shirt=mat(0xf28f75),pants=mat(0x5d7894),shoe=mat(0xf6f0df),hairMat=mat(0x704a39),capMat=mat(0xffd36e);
+function capsule(parent,radius,length,material,x,y,z){const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(radius,length,5,10),material);mesh.position.set(x,y,z);mesh.castShadow=true;parent.add(mesh);return mesh;}
+const torso=capsule(body,.31,.42,shirt,0,1.12,0);torso.scale.set(1,.95,.72);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.29,28,22),skin);head.position.set(0,1.73,0);head.castShadow=true;body.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,24,14,0,Math.PI*2,0,Math.PI*.55),hairMat);hair.position.y=1.85;body.add(hair);
+const cap=new THREE.Mesh(new THREE.SphereGeometry(.31,24,12,0,Math.PI*2,0,Math.PI*.32),capMat);cap.position.set(0,1.91,0);body.add(cap);
+const legs=[];for(const x of [-.17,.17]){const upper=capsule(body,.105,.27,pants,x,.62,0);const lower=capsule(body,.095,.2,pants,x,.31,0);const foot=capsule(body,.105,.16,shoe,x,.12,.08);legs.push({leg:upper,lower,foot});}
+const arms=[];for(const x of [-.39,.39]){const arm=capsule(body,.105,.36,shirt,x,1.16,0);const hand=new THREE.Mesh(new THREE.SphereGeometry(.105,14,12),skin);hand.position.set(x, .9,.02);body.add(hand);arms.push(arm);}
 const carriedGroup=new THREE.Group();player.add(carriedGroup);
 const prompt=makeLabel('');prompt.scale.set(.01,.01,.01);scene.add(prompt);
 function createBox(x,y,z){const g=new THREE.Group();addBox(g,.48,.42,.45,materials.box,0,.21,0);addBox(g,.07,.425,.46,materials.tape,0,.21,0);addBox(g,.48,.03,.03,materials.tape,0,.43,0);g.position.set(x,y,z);scene.add(g);return g;}
@@ -68,17 +71,40 @@ function updateWorker(dt,now){workerTimer+=dt;if(workerState==='toMachine'){cons
 
 function capacity(){return 15+(save.levels.capacity-1)*5;}
 function refreshStack(){carriedGroup.clear();const count=Math.min(carried,capacity());for(let i=0;i<count;i++){const b=createBox(0,0,0);b.scale.set(.58,.58,.58);b.position.set(((i%3)-1)*.27,1.85+Math.floor(i/15)*.27,Math.floor((i%15)/3)*.27-.54);b.rotation.y=(i%2)*.04;carriedGroup.add(b);}}
-function showToast(msg){const t=el('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1450);}
+function playCoinSound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=playCoinSound.ctx||(playCoinSound.ctx=new C());if(ctx.state==='suspended')ctx.resume();const t=ctx.currentTime;[0,0.11,0.22].forEach((delay,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime([880,1175,1568][i],t+delay);g.gain.setValueAtTime(.0001,t+delay);g.gain.exponentialRampToValueAtTime(.12,t+delay+.012);g.gain.exponentialRampToValueAtTime(.0001,t+delay+.18);o.connect(g);g.connect(ctx.destination);o.start(t+delay);o.stop(t+delay+.19);});}catch{}}
 function saveGame(){save.cash=cash;save.totalDelivered=totalDelivered;try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch{}}
-function renderHud(){el('cash').textContent=fmt(cash);updateMission();}
+
+// Walk-over pickup and buyer-zone delivery: no action button or popup.
+function updateAutomaticWork(){
+ if(!running)return;
+ let changed=false;
+ if(carried<capacity()){
+  for(let i=boxQueue.length-1;i>=0;i--){
+   const b=boxQueue[i];
+   if(distance(player.position,b.position)<.88){
+    boxQueue.splice(i,1);scene.remove(b);carried++;changed=true;
+    if(carried>=capacity())break;
+   }
+  }
+ }
+ if(changed)refreshStack();
+ const atBuyer=distance(player.position,buyer.position)<3.15;
+ if(atBuyer&&!deliveryLock&&carried>0){
+  const earned=carried*18;cash+=earned;totalDelivered+=carried;carried=0;refreshStack();deliveryLock=true;
+  playCoinSound();renderHud();renderUpgrades();saveGame();
+ }
+ if(!atBuyer)deliveryLock=false;
+}
+
+function renderHud(){el('cash').textContent=fmt(cash);const lv=1+Math.floor(totalDelivered/100);const level=el('level');if(level)level.textContent='LEVEL '+lv;updateMission();}
 function renderUpgrades(){const list=el('upgrade-list');list.innerHTML=Object.keys(titles).map(key=>{const level=save.levels[key],cost=Math.floor(costs[key]*Math.pow(1.65,level-1));const icon={capacity:'▦',speed:'➜',machine:'▤'}[key];const detail={capacity:'Carry '+(15+(level-1)*5)+' boxes · next level '+(15+level*5),speed:'Movement speed level '+level,machine:'Box production level '+level}[key];return '<div class="upgrade-row"><div class="upgrade-icon">'+icon+'</div><div class="upgrade-copy"><b>'+titles[key]+' · LV '+level+'</b><small>'+detail+'</small></div><button class="buy" data-upgrade="'+key+'" '+(cash<cost?'disabled':'')+'>'+fmt(cost)+'</button></div>';}).join('');}
 function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
-function interact(){if(!running)return;const dm=distance(player.position,machine.position),db=distance(player.position,buyer.position);if(dm<3.25){const room=capacity()-carried;if(room<=0){showToast('Your arms are full. Deliver the boxes!');return;}const amount=Math.min(room,boxQueue.length);for(let i=0;i<amount;i++){const b=boxQueue.shift();scene.remove(b);carried++;}refreshStack();for(let i=0;i<amount;i++)addQueueBox();showToast(amount?'Collected '+amount+' boxes':'Machine is producing boxes.');renderHud();}else if(db<3.5){if(!carried){showToast('Nothing to deliver yet.');return;}const amount=carried;const earned=amount*18;cash+=earned;totalDelivered+=amount;carried=0;refreshStack();showToast('Delivery complete  +'+fmt(earned));renderHud();renderUpgrades();saveGame();}else{showToast('Move closer to the machine or buyer area.');}}
-el('interact').addEventListener('click',interact);
-el('start-button').addEventListener('click',()=>{running=true;el('start-screen').classList.add('hidden');showToast('Your warehouse is open!');});
+function interact(){}
+el('interact')?.remove();
+el('start-button').addEventListener('click',()=>{running=true;el('start-screen').classList.add('hidden');});
 el('shop-toggle').addEventListener('click',()=>el('upgrade-drawer').classList.add('open'));
 el('close-shop').addEventListener('click',()=>el('upgrade-drawer').classList.remove('open'));
-el('upgrade-list').addEventListener('click',e=>{const b=e.target.closest('[data-upgrade]');if(!b)return;const key=b.dataset.upgrade,level=save.levels[key],cost=Math.floor(costs[key]*Math.pow(1.65,level-1));if(cash<cost)return;cash-=cost;save.levels[key]++;if(key==='capacity')refreshStack();if(key==='machine')spawnInterval=Math.max(650,2800-(save.levels.machine-1)*250);showToast(titles[key]+' upgraded!');renderHud();renderUpgrades();saveGame();});
+el('upgrade-list').addEventListener('click',e=>{const b=e.target.closest('[data-upgrade]');if(!b)return;const key=b.dataset.upgrade,level=save.levels[key],cost=Math.floor(costs[key]*Math.pow(1.65,level-1));if(cash<cost)return;cash-=cost;save.levels[key]++;if(key==='capacity')refreshStack();if(key==='machine')spawnInterval=Math.max(650,2800-(save.levels.machine-1)*250);renderHud();renderUpgrades();saveGame();});
 let joy={x:0,y:0,active:false,pointer:null};const joyEl=el('joystick'),stick=el('stick');
 function setJoy(e){const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=36,len=Math.hypot(dx,dy)||1,k=Math.min(1,max/len);joy.x=dx/len*k;joy.y=dy/len*k;stick.style.transform='translate('+joy.x*36+'px,'+joy.y*36+'px)';}
 joyEl.addEventListener('pointerdown',e=>{e.preventDefault();joy.active=true;joy.pointer=e.pointerId;joyEl.setPointerCapture(e.pointerId);setJoy(e);});
@@ -89,7 +115,7 @@ const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=tr
 function resize(){const w=sceneHost.clientWidth,h=sceneHost.clientHeight,aspect=w/Math.max(1,h),viewHeight=22.5;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;camera.left=-viewHeight*aspect/2;camera.right=viewHeight*aspect/2;camera.updateProjectionMatrix();renderer.setSize(w,h);}
 window.addEventListener('resize',resize);resize();
 const clock=new THREE.Clock();const moveVelocity=new THREE.Vector3();
-function animate(now){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(running){machineRollers.forEach(r=>r.rotation.x+=dt*5.5);let ix=joy.x,iz=joy.y;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}const speed=8.2+(save.levels.speed-1)*1.15;moveVelocity.x=THREE.MathUtils.damp(moveVelocity.x,ix*speed,13,dt);moveVelocity.z=THREE.MathUtils.damp(moveVelocity.z,iz*speed,13,dt);player.position.x+=moveVelocity.x*dt;player.position.z+=moveVelocity.z*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2);if(Math.hypot(moveVelocity.x,moveVelocity.z)>.35){body.rotation.y=Math.atan2(moveVelocity.x,moveVelocity.z);const walk=Math.sin(now*.012)*.18;legs[0].leg.rotation.x=walk;legs[1].leg.rotation.x=-walk;arms[0].rotation.x=-walk*.7;arms[1].rotation.x=walk*.7;}else{legs.forEach(v=>v.leg.rotation.x=THREE.MathUtils.damp(v.leg.rotation.x,0,9,dt));}updateWorker(dt,now);if(now-lastSave>5000){lastSave=now;saveGame();}if(now-lastMission>180) {lastMission=now;updateMission();}}renderer.render(scene,camera);}
+function animate(now){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(running){machineRollers.forEach(r=>r.rotation.x+=dt*5.5);let ix=joy.x,iz=joy.y;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}const speed=6.4+(save.levels.speed-1)*.8;moveVelocity.x=THREE.MathUtils.damp(moveVelocity.x,ix*speed,13,dt);moveVelocity.z=THREE.MathUtils.damp(moveVelocity.z,iz*speed,13,dt);player.position.x+=moveVelocity.x*dt;player.position.z+=moveVelocity.z*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2);if(Math.hypot(moveVelocity.x,moveVelocity.z)>.35){body.rotation.y=Math.atan2(moveVelocity.x,moveVelocity.z);const walk=Math.sin(now*.012)*.18;legs[0].leg.rotation.x=walk;legs[1].leg.rotation.x=-walk;arms[0].rotation.x=-walk*.7;arms[1].rotation.x=walk*.7;}else{legs.forEach(v=>v.leg.rotation.x=THREE.MathUtils.damp(v.leg.rotation.x,0,9,dt));}updateWorker(dt,now);pickupAccumulator+=dt;if(pickupAccumulator>.08){pickupAccumulator=0;updateAutomaticWork();}if(now-lastSave>5000){lastSave=now;saveGame();}if(now-lastMission>180) {lastMission=now;updateMission();}}renderer.render(scene,camera);}
 requestAnimationFrame(animate);
 renderHud();renderUpgrades();saveGame();
 window.addEventListener('pagehide',saveGame);
