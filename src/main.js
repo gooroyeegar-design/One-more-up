@@ -248,23 +248,23 @@ let selectedCustomer=null,buyerPreviewRenderer=null,buyerPreviewScene=null,buyer
 const buyerPanel=el('buyer-panel'),buyerDialogue=el('buyer-dialogue'),buyerOrder=el('buyer-order');
 function buildBuyerPreview(customer){
  const host=el('buyer-avatar');if(!host)return;
- if(buyerPreviewRenderer){buyerPreviewRenderer.dispose();buyerPreviewRenderer.domElement.remove();buyerPreviewRenderer=null;}
- buyerPreviewScene=new THREE.Scene();buyerPreviewScene.background=new THREE.Color(0xe2f5e9);
- buyerPreviewCamera=new THREE.PerspectiveCamera(34,1,.1,30);buyerPreviewCamera.position.set(0,1.35,5.3);buyerPreviewCamera.lookAt(0,1.15,0);
- buyerPreviewRenderer=new THREE.WebGLRenderer({alpha:false,antialias:true,powerPreference:'low-power'});
- buyerPreviewRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));buyerPreviewRenderer.setSize(190,190);buyerPreviewRenderer.outputColorSpace=THREE.SRGBColorSpace;buyerPreviewRenderer.toneMapping=THREE.ACESFilmicToneMapping;buyerPreviewRenderer.toneMappingExposure=1.12;host.replaceChildren(buyerPreviewRenderer.domElement);
- buyerPreviewScene.add(new THREE.HemisphereLight(0xffffff,0x7c9585,2.2));
- const light=new THREE.DirectionalLight(0xfff0d5,2.5);light.position.set(-3,5,4);buyerPreviewScene.add(light);
- const avatar=new THREE.Group();buyerPreviewScene.add(avatar);
- const skin=mat(customerPalette[customer.seed%customerPalette.length]),shirt=mat(customerShirts[customer.seed%customerShirts.length]),hair=mat([0x674b3e,0x493c35,0x815c45,0x4a414e][customer.seed%4]);
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.72,5,16),shirt);torso.position.y=.05;avatar.add(torso);
- const face=new THREE.Mesh(new THREE.SphereGeometry(.68,32,26),skin);face.position.y=1.1;avatar.add(face);
- const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.7,28,18,0,Math.PI*2,0,Math.PI*.52),hair);hairCap.position.y=1.28;avatar.add(hairCap);
- const eyeMat=mat(0x35434a,.35);for(const x of [-.22,.22]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),eyeMat);eye.position.set(x,1.14,.61);avatar.add(eye);}
- const nose=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),skin);nose.position.set(0,.99,.67);avatar.add(nose);
- const smile=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,8,20,Math.PI),mat(0x9b4d4a));smile.position.set(0,.83,.62);smile.rotation.z=Math.PI;avatar.add(smile);
- avatar.rotation.y=-.12;
- const bubble=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),mat(0xffd16d));bubble.position.set(.8,1.75,0);avatar.add(bubble);
+ const seed=Math.abs(Number(customer.seed)||0)%6;
+ const profiles=[
+  {skin:'#f1bd91',hair:'#704536',shirt:'#f07862',style:'long',age:'adult'},
+  {skin:'#d99a70',hair:'#352b28',shirt:'#68b9d7',style:'short',age:'adult'},
+  {skin:'#f0c7a2',hair:'#d0a36b',shirt:'#8dbea0',style:'wave',age:'senior'},
+  {skin:'#9b6047',hair:'#211d1d',shirt:'#e69a59',style:'curl',age:'adult'},
+  {skin:'#f4c9a9',hair:'#6b493c',shirt:'#9b8bd0',style:'bob',age:'young'},
+  {skin:'#c8845e',hair:'#49342e',shirt:'#e17b92',style:'curl',age:'senior'}
+ ];
+ const p=profiles[seed];
+ const hair=p.style==='long'?'M42 91 Q25 18 100 16 Q176 16 158 104 L146 155 L55 155Z':
+  p.style==='short'?'M43 80 Q40 18 100 16 Q160 18 158 82 L143 68 Q100 42 57 72Z':
+  p.style==='wave'?'M39 89 Q22 25 85 18 Q157 5 164 80 L151 98 Q144 54 117 48 Q76 68 53 104Z':
+  p.style==='curl'?'M42 91 Q22 58 42 38 Q42 12 73 20 Q91 0 112 19 Q151 8 158 48 Q180 65 158 102 L145 80 Q100 47 56 82Z':
+  p.style==='bob'?'M40 95 Q28 20 100 16 Q171 19 160 100 L153 151 L47 151Z':'M39 88 Q25 20 100 16 Q174 20 161 91 L145 75 Q100 47 54 77Z';
+ const eyeY=p.age==='senior'?91:88, eyeR=p.age==='young'?4.4:5.2;
+ host.innerHTML='<svg class="customer-portrait" viewBox="0 0 200 220" role="img" aria-label="Customer portrait" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="portraitBg" x2="0" y2="1"><stop stop-color="#e6f8ee"/><stop offset="1" stop-color="#c9eadb"/></linearGradient><radialGradient id="portraitSkin" cx=".35" cy=".25"><stop stop-color="#fff0d9"/><stop offset="1" stop-color="'+p.skin+'"/></radialGradient></defs><rect width="200" height="220" rx="28" fill="url(#portraitBg)"/><circle cx="161" cy="38" r="18" fill="#fff1c5" opacity=".8"/><path d="M27 220 Q34 153 100 151 Q166 153 173 220" fill="'+p.shirt+'"/><path d="'+hair+'" fill="'+p.hair+'"/><ellipse cx="100" cy="86" rx="51" ry="61" fill="url(#portraitSkin)"/><path d="'+hair+'" fill="'+p.hair+'"/><path d="M64 74 Q77 67 89 73 M111 73 Q125 67 137 74" stroke="'+p.hair+'" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="80" cy="'+eyeY+'" rx="'+eyeR+'" ry="7" fill="#fff"/><ellipse cx="120" cy="'+eyeY+'" rx="'+eyeR+'" ry="7" fill="#fff"/><circle cx="81" cy="'+eyeY+'" r="3.5" fill="#39494a"/><circle cx="121" cy="'+eyeY+'" r="3.5" fill="#39494a"/><path d="M95 105 Q100 111 105 105" stroke="#d18b70" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M83 121 Q100 137 118 121" stroke="#a94f4c" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="65" cy="116" rx="11" ry="6" fill="#ef9a91" opacity=".55"/><ellipse cx="135" cy="116" rx="11" ry="6" fill="#ef9a91" opacity=".55"/><path d="M72 173 Q100 185 128 173" stroke="#fff4df" stroke-width="5" fill="none" opacity=".7"/></svg>';
 }
 function openBuyerOrder(customer){
  selectedCustomer=customer;
