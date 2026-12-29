@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import './style.css';
 
 const el=id=>document.getElementById(id);
-const fmt=n=>'🪙 '+Math.floor(n).toLocaleString('en-US');
+const fmt=n=>'<span class="cash-bill"><i></i><b></b></span>'+Math.floor(n).toLocaleString('en-US');
 const SAVE_KEY='omu-warehouse-v2';
 const defaults={cash:0,levels:{capacity:1,speed:1,machine:1},totalDelivered:0};
 let save={...defaults,levels:{...defaults.levels}};
@@ -10,7 +10,7 @@ try{const old=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(old&&typeof 
 const costs={capacity:70,speed:90,machine:120};
 const titles={capacity:'Bigger carry stack',speed:'Faster movement',machine:'Faster box machine'};
 const descriptions={capacity:'Carry more boxes on each trip.',speed:'Move around the warehouse faster.',machine:'The machine produces boxes more quickly.'};
-let running=false, cash=save.cash, carried=0, totalDelivered=save.totalDelivered, boxQueue=[], spawnInterval=2800, deliveryLock=false, pickupAccumulator=0;
+let running=false, cash=save.cash, carried=0, totalDelivered=save.totalDelivered, boxQueue=[], spawnInterval=2800, pickupAccumulator=0, serveAccumulator=0, customerSpawnTimer=0;
 let toastTimer=0, lastFrame=0, lastSave=0, lastMission=0;
 const sceneHost=el('scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xc4e6e2);scene.fog=new THREE.Fog(0xc4e6e2,30,58);
@@ -87,26 +87,75 @@ function updateAutomaticWork(){
  if(!running)return;
  let changed=false;
  if(carried<capacity()){
-  for(let i=boxQueue.length-1;i>=0;i--){
-   const b=boxQueue[i];
-   if(distance(player.position,b.position)<.88){
-    boxQueue.splice(i,1);scene.remove(b);carried++;changed=true;
-    if(carried>=capacity())break;
-   }
-  }
+  for(let i=boxQueue.length-1;i>=0;i--){const b=boxQueue[i];if(distance(player.position,b.position)<.88){boxQueue.splice(i,1);scene.remove(b);carried++;changed=true;if(carried>=capacity())break;}}
  }
  if(changed)refreshStack();
- const atBuyer=distance(player.position,buyer.position)<3.15;
- if(atBuyer&&!deliveryLock&&carried>0){
-  const earned=carried*18;cash+=earned;totalDelivered+=carried;carried=0;refreshStack();deliveryLock=true;
-  playCoinSound();renderHud();renderUpgrades();saveGame();
- }
- if(!atBuyer)deliveryLock=false;
 }
 
-function renderHud(){el('cash').textContent=fmt(cash);const lv=1+Math.floor(totalDelivered/100);const level=el('level');if(level)level.textContent='LEVEL '+lv;const homeLevel=el('home-level');if(homeLevel)homeLevel.textContent='LEVEL '+lv;}
+function renderHud(){el('cash').innerHTML=fmt(cash);const lv=1+Math.floor(totalDelivered/100);const level=el('level');if(level)level.textContent='LEVEL '+lv;const homeLevel=el('home-level');if(homeLevel)homeLevel.textContent='LEVEL '+lv;const homeCash=el('home-cash');if(homeCash)homeCash.innerHTML=fmt(cash);}
 function renderUpgrades(){const list=el('upgrade-list');list.innerHTML=Object.keys(titles).map(key=>{const level=save.levels[key],cost=Math.floor(costs[key]*Math.pow(1.65,level-1));const icon={capacity:'▦',speed:'➜',machine:'▤'}[key];const detail={capacity:'Carry '+(15+(level-1)*5)+' boxes · next level '+(15+level*5),speed:'Movement speed level '+level,machine:'Box production level '+level}[key];return '<div class="upgrade-row"><div class="upgrade-icon">'+icon+'</div><div class="upgrade-copy"><b>'+titles[key]+' · LV '+level+'</b><small>'+detail+'</small></div><button class="buy" data-upgrade="'+key+'" '+(cash<cost?'disabled':'')+'>'+fmt(cost)+'</button></div>';}).join('');}
 function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
+
+// Customers form a 3D queue. Floating patience meters turn from green to
+// amber to red; customers leave when they have waited too long.
+const customerQueue=[];
+const customerPalette=[0xf49b82,0x8dbbe2,0xb69bdc,0xf0c66f,0x82c6a3,0xe58db1];
+const customerShirts=[0x78b9aa,0xf0a17e,0x8ca9df,0xe6b96f,0xc39ad8,0x8fc58b];
+function makePatienceMeter(){
+ const c=document.createElement('canvas');c.width=256;c.height=88;const ctx=c.getContext('2d');
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1.12,.38),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+ mesh.rotation.x=-Math.PI/2;mesh.position.y=2.65;return {mesh,ctx,tex};
+}
+function paintPatience(customer){
+ const {ctx,tex}=customer.meter,ratio=Math.max(0,1-customer.wait/52),w=256,h=88;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='rgba(255,250,240,.96)';ctx.beginPath();ctx.roundRect(3,9,250,70,28);ctx.fill();
+ ctx.fillStyle='#e7e3d8';ctx.beginPath();ctx.roundRect(69,30,169,26,13);ctx.fill();
+ const color=ratio>.62?'#55c78b':ratio>.3?'#f1bd55':'#ee6c68';ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(69,30,169*ratio,26,13);ctx.fill();
+ ctx.fillStyle=customer.angry?'#e65d58':'#668d7b';ctx.beginPath();ctx.arc(34,44,20,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.lineCap='round';
+ if(customer.angry){ctx.beginPath();ctx.moveTo(24,36);ctx.lineTo(31,40);ctx.moveTo(44,36);ctx.lineTo(37,40);ctx.stroke();ctx.beginPath();ctx.arc(34,57,7,Math.PI,Math.PI*2);ctx.stroke();}
+ else{ctx.beginPath();ctx.arc(27,42,2,0,Math.PI*2);ctx.arc(41,42,2,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.beginPath();ctx.arc(34,47,7,0,Math.PI);ctx.stroke();}
+ tex.needsUpdate=true;
+}
+function createCustomer(index){
+ const g=new THREE.Group();
+ const skin=mat(customerPalette[index%customerPalette.length]),top=mat(customerShirts[index%customerShirts.length]),bottom=mat([0x627b9c,0x806b9d,0x637f70,0x9a765f][index%4]);
+ capsule(g,.19,.28,top,0,.88,0);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.19,20,16),skin);head.position.y=1.34;head.castShadow=true;g.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.2,18,12,0,Math.PI*2,0,Math.PI*.48),mat([0x674b3e,0x493c35,0x815c45,0x4a414e][index%4]));hair.position.y=1.43;g.add(hair);
+ const eyes=mat(0x3a4143);for(const x of [-.065,.065]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.018,8,8),eyes);eye.position.set(x,1.35,.17);g.add(eye);}
+ for(const x of [-.09,.09]){capsule(g,.065,.19,bottom,x,.35,0);capsule(g,.07,.1,shoe,x,.12,.04);}
+ for(const x of [-.25,.25])capsule(g,.065,.25,top,x,.88,0);
+ const meter=makePatienceMeter();g.add(meter.mesh);
+ g.position.set(9.25,0,.2+index*1.18);g.rotation.y=-Math.PI/2;scene.add(g);
+ const customer={group:g,meter,wait:0,angry:false,seed:index,homeZ:.2+index*1.18};
+ paintPatience(customer);return customer;
+}
+function layoutCustomers(){customerQueue.forEach((c,i)=>{c.homeZ=.2+i*1.18;});}
+function addCustomer(){if(customerQueue.length>=5)return;const c=createCustomer((customerQueue.length+Math.floor(totalDelivered/3))%customerPalette.length);customerQueue.push(c);layoutCustomers();}
+function removeCustomer(c){scene.remove(c.group);c.meter.tex.dispose();c.meter.mesh.material.dispose();c.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material)&&o.material!==c.meter.mesh.material)o.material.dispose();});}
+function updateCustomers(dt,now){
+ customerSpawnTimer+=dt;
+ if(customerQueue.length<5&&customerSpawnTimer>Math.max(3.5,8-save.levels.machine*.25)){customerSpawnTimer=0;addCustomer();}
+ for(let i=customerQueue.length-1;i>=0;i--){
+  const c=customerQueue[i];c.wait+=dt;c.angry=c.wait>29;
+  c.group.position.y=Math.sin(now*.0025+c.seed)*.025;
+  c.group.position.z=THREE.MathUtils.damp(c.group.position.z,.2+i*1.18,8,dt);
+  c.meter.mesh.position.y=2.65+Math.sin(now*.003+c.seed)*.025;
+  if(Math.floor(c.wait*4)!==Math.floor((c.wait-dt)*4))paintPatience(c);
+  if(c.wait>52){removeCustomer(c);customerQueue.splice(i,1);layoutCustomers();customerSpawnTimer=Math.min(customerSpawnTimer,2.5);}
+ }
+}
+function serveCustomers(dt){
+ const atCounter=distance(player.position,buyer.position)<3.25;
+ if(!atCounter||carried<=0||customerQueue.length===0){serveAccumulator=0;return;}
+ serveAccumulator+=dt;if(serveAccumulator<.72)return;serveAccumulator=0;
+ const customer=customerQueue.shift(),amount=Math.min(3,carried),earned=amount*18;
+ carried-=amount;totalDelivered+=amount;cash+=earned;refreshStack();removeCustomer(customer);layoutCustomers();
+ playCoinSound();renderHud();renderUpgrades();saveGame();
+}
+for(let i=0;i<3;i++)addCustomer();
 function interact(){}
 el('interact')?.remove();
 el('start-button').addEventListener('click',()=>{running=true;el('start-screen').classList.add('hidden');try{const C=window.AudioContext||window.webkitAudioContext;if(C){const ctx=playCoinSound.ctx||(playCoinSound.ctx=new C());ctx.resume();}}catch{}});
@@ -120,10 +169,10 @@ joyEl.addEventListener('pointermove',e=>{if(joy.active&&e.pointerId===joy.pointe
 function endJoy(e){if(e.pointerId!==joy.pointer)return;joy.active=false;joy.pointer=null;joy.x=0;joy.y=0;stick.style.transform='translate(0,0)';}
 joyEl.addEventListener('pointerup',endJoy);joyEl.addEventListener('pointercancel',endJoy);
 const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '||e.key==='Enter')interact();});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function resize(){const w=sceneHost.clientWidth,h=sceneHost.clientHeight,aspect=w/Math.max(1,h),viewHeight=20.5;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;camera.left=-viewHeight*aspect/2;camera.right=viewHeight*aspect/2;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+function resize(){const w=sceneHost.clientWidth,h=sceneHost.clientHeight,aspect=w/Math.max(1,h),viewHeight=16.8;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;camera.left=-viewHeight*aspect/2;camera.right=viewHeight*aspect/2;camera.updateProjectionMatrix();renderer.setSize(w,h);}
 window.addEventListener('resize',resize);resize();
 const clock=new THREE.Clock();const moveVelocity=new THREE.Vector3();
-function animate(now){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(running){machineRollers.forEach(r=>r.rotation.x+=dt*5.5);let ix=joy.x,iz=joy.y;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}const speed=6.4+(save.levels.speed-1)*.8;moveVelocity.x=THREE.MathUtils.damp(moveVelocity.x,ix*speed,13,dt);moveVelocity.z=THREE.MathUtils.damp(moveVelocity.z,iz*speed,13,dt);player.position.x+=moveVelocity.x*dt;player.position.z+=moveVelocity.z*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2);if(Math.hypot(moveVelocity.x,moveVelocity.z)>.25){body.rotation.y=Math.atan2(moveVelocity.x,moveVelocity.z);const walk=Math.sin(now*.012)*.22;legs[0].leg.rotation.x=walk;legs[1].leg.rotation.x=-walk;legs[0].lower.rotation.x=-Math.max(0,walk)*.6;legs[1].lower.rotation.x=-Math.max(0,-walk)*.6;arms[0].rotation.x=-walk*.65;arms[1].rotation.x=walk*.65;}else{legs.forEach(v=>{v.leg.rotation.x=THREE.MathUtils.damp(v.leg.rotation.x,0,9,dt);v.lower.rotation.x=THREE.MathUtils.damp(v.lower.rotation.x,0,9,dt);});}updateWorker(dt,now);pickupAccumulator+=dt;if(pickupAccumulator>.08){pickupAccumulator=0;updateAutomaticWork();}if(now-lastSave>5000){lastSave=now;saveGame();}if(now-lastMission>180) {lastMission=now;updateMission();}}renderer.render(scene,camera);}
+function animate(now){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(running){machineRollers.forEach(r=>r.rotation.x+=dt*5.5);let ix=joy.x,iz=joy.y;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}const speed=5.8+(save.levels.speed-1)*.72;const response=len>.04?17:11;moveVelocity.x=THREE.MathUtils.damp(moveVelocity.x,ix*speed,response,dt);moveVelocity.z=THREE.MathUtils.damp(moveVelocity.z,iz*speed,response,dt);player.position.x+=moveVelocity.x*dt;player.position.z+=moveVelocity.z*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2);if(Math.hypot(moveVelocity.x,moveVelocity.z)>.25){body.rotation.y=Math.atan2(moveVelocity.x,moveVelocity.z);const walk=Math.sin(now*.012)*.22;legs[0].leg.rotation.x=walk;legs[1].leg.rotation.x=-walk;legs[0].lower.rotation.x=-Math.max(0,walk)*.6;legs[1].lower.rotation.x=-Math.max(0,-walk)*.6;arms[0].rotation.x=-walk*.65;arms[1].rotation.x=walk*.65;}else{legs.forEach(v=>{v.leg.rotation.x=THREE.MathUtils.damp(v.leg.rotation.x,0,9,dt);v.lower.rotation.x=THREE.MathUtils.damp(v.lower.rotation.x,0,9,dt);});}updateWorker(dt,now);updateCustomers(dt,now);serveCustomers(dt);pickupAccumulator+=dt;if(pickupAccumulator>.06){pickupAccumulator=0;updateAutomaticWork();}if(now-lastSave>5000){lastSave=now;saveGame();}}renderer.render(scene,camera);}
 requestAnimationFrame(animate);
 renderHud();renderUpgrades();saveGame();
 window.addEventListener('pagehide',saveGame);
