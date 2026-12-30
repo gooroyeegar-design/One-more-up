@@ -133,7 +133,7 @@ function collectCashPiles(){
 }
 const player=new THREE.Group();scene.add(player);player.position.set(-2,0,5);
 const body=new THREE.Group();player.add(body);
-const skin=mat(0xf0bd91),shirt=mat(0xf28f75),pants=mat(0x5d7894),shoe=mat(0xf6f0df),hairMat=mat(0x704a39),capMat=mat(0xffd36e);
+const skin=mat(0xf0bd91),shirt=mat(0xef554b),pants=mat(0x168d79),shoe=mat(0xf6f0df),hairMat=mat(0x56352d),capMat=mat(0x12b79a);
 function capsule(parent,radius,length,material,x,y,z){const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(radius,length,5,10),material);mesh.position.set(x,y,z);mesh.castShadow=true;parent.add(mesh);return mesh;}
 const torso=capsule(body,.31,.42,shirt,0,1.12,0);torso.scale.set(1,.95,.72);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.29,28,22),skin);head.position.set(0,1.73,0);head.castShadow=true;body.add(head);const eyeMat=mat(0x3a4242,.35);for(const ex of [-.095,.095]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.027,12,10),eyeMat);eye.position.set(ex,1.76,.263);body.add(eye);}const nose=new THREE.Mesh(new THREE.SphereGeometry(.035,12,10),skin);nose.position.set(0,1.69,.282);body.add(nose);
