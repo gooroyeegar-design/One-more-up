@@ -260,31 +260,14 @@ let selectedCustomer=null,buyerPreviewRenderer=null,buyerPreviewScene=null,buyer
 const buyerPanel=el('buyer-panel'),buyerDialogue=el('buyer-dialogue'),buyerOrder=el('buyer-order');
 function buildBuyerPreview(customer){
  const host=el('buyer-avatar');if(!host)return;
- const profiles=[
-  {skin:'#f1bd91',hair:'#704536',shirt:'#f07862',style:'ponytail',age:'adult',gender:'woman',glasses:false,beard:false},
-  {skin:'#d99a70',hair:'#352b28',shirt:'#68b9d7',style:'short',age:'adult',gender:'man',glasses:false,beard:true},
-  {skin:'#f0c7a2',hair:'#aaa29a',shirt:'#8dbea0',style:'soft',age:'senior',gender:'woman',glasses:true,beard:false},
-  {skin:'#9b6047',hair:'#211d1d',shirt:'#e69a59',style:'curl',age:'adult',gender:'man',glasses:false,beard:true},
-  {skin:'#f4c9a9',hair:'#6b493c',shirt:'#9b8bd0',style:'bob',age:'young',gender:'woman',glasses:false,beard:false},
-  {skin:'#c8845e',hair:'#49342e',shirt:'#e17b92',style:'braid',age:'senior',gender:'woman',glasses:true,beard:false},
-  {skin:'#edbd98',hair:'#2f2926',shirt:'#7bb8d0',style:'fade',age:'young',gender:'man',glasses:false,beard:false},
-  {skin:'#b87859',hair:'#40302b',shirt:'#e0b66e',style:'bun',age:'adult',gender:'woman',glasses:false,beard:false}
- ];
- const p=profiles[customer.seed%profiles.length],id='face'+customer.seed;
- const hair={
-  ponytail:'<path d="M139 61 Q184 45 176 105 Q171 133 148 126 L143 99Z" fill="'+p.hair+'"/><path d="M43 91 Q26 22 99 16 Q169 17 159 91 L146 77 Q105 48 57 78Z" fill="'+p.hair+'"/>',
-  short:'<path d="M40 89 Q32 24 98 17 Q166 20 160 88 L145 72 Q100 44 55 76Z" fill="'+p.hair+'"/>',
-  soft:'<path d="M39 91 Q26 24 96 17 Q169 19 161 93 L145 79 Q103 49 55 80Z" fill="'+p.hair+'"/>',
-  curl:'<path d="M39 91 Q20 61 42 38 Q42 12 73 20 Q91 0 112 19 Q151 8 158 48 Q180 65 158 102 L145 80 Q100 47 56 82Z" fill="'+p.hair+'"/>',
-  bob:'<path d="M40 94 Q27 20 100 16 Q171 19 160 100 L153 151 Q139 166 145 92 Q100 49 55 85 L47 151Z" fill="'+p.hair+'"/>',
-  braid:'<path d="M40 93 Q25 22 99 16 Q172 19 160 97 L147 79 Q102 48 55 81Z" fill="'+p.hair+'"/><path d="M150 81 Q179 104 165 153" stroke="'+p.hair+'" stroke-width="16" fill="none" stroke-linecap="round"/>',
-  fade:'<path d="M45 78 Q42 23 100 17 Q158 22 155 79 L141 65 Q101 45 59 66Z" fill="'+p.hair+'"/>',
-  bun:'<circle cx="145" cy="28" r="23" fill="'+p.hair+'"/><path d="M40 93 Q27 20 100 16 Q171 19 160 100 L145 80 Q101 48 55 81Z" fill="'+p.hair+'"/>'
- }[p.style];
- const glasses=p.glasses?'<g fill="none" stroke="#5c4738" stroke-width="5"><rect x="51" y="78" width="43" height="31" rx="12"/><rect x="106" y="78" width="43" height="31" rx="12"/><path d="M94 90 Q100 84 106 90 M48 89 L37 85 M149 89 L161 85"/></g>':'';
- const beard=p.beard?'<path d="M55 115 Q59 171 100 173 Q141 171 145 115 Q135 148 100 149 Q65 148 55 115Z" fill="'+p.hair+'" opacity=".88"/>':'';
- const wrinkles=p.age==='senior'?'<path d="M58 116 Q68 111 78 116 M122 116 Q132 111 142 116" stroke="#b97f6b" stroke-width="2.5" fill="none" opacity=".7"/>':'';
- host.innerHTML='<svg class="customer-portrait" viewBox="0 0 200 220" role="img" aria-label="'+p.age+' '+p.gender+' customer portrait" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+id+'bg" x2="0" y2="1"><stop stop-color="#f2fff5"/><stop offset="1" stop-color="#c9eadb"/></linearGradient><radialGradient id="'+id+'skin" cx=".35" cy=".22"><stop stop-color="#fff0d9"/><stop offset="1" stop-color="'+p.skin+'"/></radialGradient><linearGradient id="'+id+'shirt" x2="0" y2="1"><stop stop-color="'+p.shirt+'"/><stop offset="1" stop-color="'+p.shirt+'"/></linearGradient></defs><rect width="200" height="220" rx="30" fill="url(#'+id+'bg)"/><circle cx="163" cy="38" r="19" fill="#fff1c5" opacity=".8"/><circle cx="25" cy="178" r="30" fill="#b9e6d2" opacity=".45"/><path d="M23 220 Q29 151 100 149 Q171 151 177 220Z" fill="url(#'+id+'shirt)"/><path d="M78 158 Q100 178 122 158" stroke="#fff3dc" stroke-width="5" fill="none" opacity=".65"/><ellipse cx="48" cy="91" rx="12" ry="17" fill="'+p.skin+'"/><ellipse cx="152" cy="91" rx="12" ry="17" fill="'+p.skin+'"/><ellipse cx="100" cy="88" rx="53" ry="64" fill="url(#'+id+'skin)"/>'+hair+'<path d="M63 73 Q77 65 89 72 M111 72 Q125 65 137 73" stroke="'+p.hair+'" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="80" cy="92" rx="7" ry="10" fill="#fff"/><ellipse cx="120" cy="92" rx="7" ry="10" fill="#fff"/><circle cx="81" cy="94" r="4.5" fill="#3b302e"/><circle cx="121" cy="94" r="4.5" fill="#3b302e"/><circle cx="82" cy="90" r="1.8" fill="#fff"/><circle cx="122" cy="90" r="1.8" fill="#fff"/>'+glasses+'<path d="M95 108 Q100 114 105 108" stroke="#c9876c" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="64" cy="119" rx="12" ry="7" fill="#ee918d" opacity=".48"/><ellipse cx="136" cy="119" rx="12" ry="7" fill="#ee918d" opacity=".48"/><path d="M82 127 Q100 144 118 127" stroke="#a94f4c" stroke-width="5" fill="none" stroke-linecap="round"/>'+beard+wrinkles+'</svg>';
+ const index=Math.abs(Number(customer.seed)||0)%6;
+ const column=index%3,row=Math.floor(index/3);
+ const portrait=document.createElement('div');
+ portrait.className='customer-portrait';
+ portrait.setAttribute('role','img');
+ portrait.setAttribute('aria-label','Illustrated customer portrait');
+ portrait.style.backgroundPosition=(column*50)+'% '+(row*100)+'%';
+ host.replaceChildren(portrait);
 }
 function openBuyerOrder(customer){
  selectedCustomer=customer;
@@ -322,15 +305,40 @@ musicToggle?.addEventListener('change',()=>setMusic(musicToggle.checked));
 const welcome=el('welcome-name');
 if(welcome&&playerName)welcome.textContent='WELCOME BACK, '+playerName.toUpperCase();
 const nameModal=el('name-modal'),nameField=el('name-field'),nameConfirm=el('name-confirm'),nameSuccess=el('name-success');
-function openNameModal(){if(nameModal){nameModal.classList.add('open');nameModal.setAttribute('aria-hidden','false');if(nameField){nameField.value=playerName;nameField.focus();}}}
+function closeTransientPanels(){
+ ['upgrade-drawer','settings-panel','buyer-panel'].forEach(id=>{const node=el(id);node?.classList.remove('open');node?.setAttribute('aria-hidden','true');});
+ selectedCustomer=null;
+}
+function openNameModal(){
+ closeTransientPanels();
+ nameSuccess?.classList.remove('open');nameSuccess?.setAttribute('aria-hidden','true');
+ if(nameModal){nameModal.classList.add('open');nameModal.setAttribute('aria-hidden','false');if(nameField){nameField.value=playerName;requestAnimationFrame(()=>nameField.focus());}}
+}
 function closeNameModal(){nameModal?.classList.remove('open');nameModal?.setAttribute('aria-hidden','true');}
-function confirmPlayerName(){const value=(nameField?.value||'').trim().replace(/\\s+/g,' ').slice(0,18);if(!value){nameField?.focus();return;}playerName=value;try{localStorage.setItem(NAME_KEY,playerName);}catch{}if(welcome)welcome.textContent='WELCOME, '+playerName.toUpperCase();const success=el('name-success-text');if(success)success.textContent='Lovely to have you here, '+playerName+'!';nameModal?.classList.remove('open');nameSuccess?.classList.add('open');}
-nameConfirm?.addEventListener('click',confirmPlayerName);nameField?.addEventListener('keydown',e=>{if(e.key==='Enter')confirmPlayerName();});
-el('name-success-close')?.addEventListener('click',()=>{nameSuccess?.classList.remove('open');closeNameModal();});
-if(!playerName)openNameModal();
+async function startGame(){
+ closeNameModal();nameSuccess?.classList.remove('open');nameSuccess?.setAttribute('aria-hidden','true');closeTransientPanels();
+ el('start-screen')?.classList.add('hidden');running=true;
+ try{const C=window.AudioContext||window.webkitAudioContext;if(C){const ctx=playCoinSound.ctx||(playCoinSound.ctx=new C());await ctx.resume();}}catch{}
+ if(musicOn&&music){try{await music.play();}catch{}}
+}
+function confirmPlayerName(){
+ const value=(nameField?.value||'').trim().replace(/\\s+/g,' ').slice(0,18);
+ if(!value){nameField?.focus();return;}
+ playerName=value;try{localStorage.setItem(NAME_KEY,playerName);}catch{}
+ if(welcome)welcome.textContent='WELCOME, '+playerName.toUpperCase();
+ const success=el('name-success-text');if(success)success.textContent='Lovely to have you here, '+playerName+'!';
+ nameModal?.classList.remove('open');nameModal?.setAttribute('aria-hidden','true');
+ nameSuccess?.classList.add('open');nameSuccess?.setAttribute('aria-hidden','false');
+}
+nameConfirm?.addEventListener('click',confirmPlayerName);
+nameField?.addEventListener('keydown',e=>{if(e.key==='Enter')confirmPlayerName();});
+el('name-success-close')?.addEventListener('click',()=>{void startGame();});
 const googleButton=el('google-signin');
-googleButton?.addEventListener('click',()=>{const note=el('google-note');if(note){note.textContent='Google sign-in needs this game’s Google OAuth client ID before it can securely connect an account.';note.classList.add('visible');}});
-el('start-button').addEventListener('click',async()=>{if(!playerName){openNameModal();return;}running=true;el('start-screen').classList.add('hidden');try{const C=window.AudioContext||window.webkitAudioContext;if(C){const ctx=playCoinSound.ctx||(playCoinSound.ctx=new C());ctx.resume();}}catch{}if(musicOn&&music){try{await music.play();}catch{}}});
+googleButton?.addEventListener('click',()=>{
+ const note=el('google-note');
+ if(note){note.textContent='Secure Google sign-in is not configured yet. This build needs the game owner’s Google OAuth Web Client ID (and Firebase configuration for cloud account sync).';note.classList.add('visible');}
+});
+el('start-button').addEventListener('click',()=>{if(!playerName){openNameModal();return;}void startGame();});
 el('shop-toggle').addEventListener('click',()=>el('upgrade-drawer').classList.add('open'));
 el('close-shop').addEventListener('click',()=>el('upgrade-drawer').classList.remove('open'));
 el('upgrade-list').addEventListener('click',e=>{const b=e.target.closest('[data-upgrade]');if(!b)return;const key=b.dataset.upgrade,level=save.levels[key],cost=Math.floor(costs[key]*Math.pow(1.65,level-1));if(cash<cost)return;cash-=cost;save.levels[key]++;if(key==='capacity')refreshStack();if(key==='machine')spawnInterval=Math.max(650,2800-(save.levels.machine-1)*250);renderHud();renderUpgrades();saveGame();});
@@ -341,8 +349,17 @@ joyEl.addEventListener('pointermove',e=>{if(joy.active&&e.pointerId===joy.pointe
 function endJoy(e){if(e.pointerId!==joy.pointer)return;joy.active=false;joy.pointer=null;joy.x=0;joy.y=0;stick.style.transform='translate(0,0)';}
 joyEl.addEventListener('pointerup',endJoy);joyEl.addEventListener('pointercancel',endJoy);
 const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '||e.key==='Enter')interact();});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function resize(){const w=sceneHost.clientWidth,h=sceneHost.clientHeight,aspect=w/Math.max(1,h),viewHeight=14.2;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;camera.left=-viewHeight*aspect/2;camera.right=viewHeight*aspect/2;camera.updateProjectionMatrix();renderer.setSize(w,h);}
-window.addEventListener('resize',resize);resize();
+function resize(){
+ const w=Math.max(1,sceneHost.clientWidth||window.innerWidth),h=Math.max(1,sceneHost.clientHeight||window.innerHeight),aspect=w/h;
+ const viewWidth=Math.max(24.5,20.5*aspect),viewHeight=viewWidth/aspect;
+ camera.left=-viewWidth/2;camera.right=viewWidth/2;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;
+ camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+}
+if('ResizeObserver' in window){const sceneResizeObserver=new ResizeObserver(resize);sceneResizeObserver.observe(sceneHost);}
+window.addEventListener('resize',resize,{passive:true});
+window.addEventListener('orientationchange',()=>requestAnimationFrame(resize),{passive:true});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',resize,{passive:true});
+resize();
 const clock=new THREE.Clock();const moveVelocity=new THREE.Vector3();
 function animate(now){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(buyerPreviewRenderer&&buyerPreviewScene&&buyerPreviewCamera)buyerPreviewRenderer.render(buyerPreviewScene,buyerPreviewCamera);if(running&&!selectedCustomer){machineRollers.forEach(r=>r.rotation.x+=dt*5.5);let ix=joy.x,iz=joy.y;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}const speed=5.8+(save.levels.speed-1)*.72;const response=len>.04?12:8;moveVelocity.x=THREE.MathUtils.damp(moveVelocity.x,ix*speed,response,dt);moveVelocity.z=THREE.MathUtils.damp(moveVelocity.z,iz*speed,response,dt);player.position.x+=moveVelocity.x*dt;player.position.z+=moveVelocity.z*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2);if(Math.hypot(moveVelocity.x,moveVelocity.z)>.25){body.rotation.y=Math.atan2(moveVelocity.x,moveVelocity.z);const walk=Math.sin(now*.012)*.22;legs[0].leg.rotation.x=walk;legs[1].leg.rotation.x=-walk;legs[0].lower.rotation.x=-Math.max(0,walk)*.6;legs[1].lower.rotation.x=-Math.max(0,-walk)*.6;arms[0].rotation.x=-walk*.65;arms[1].rotation.x=walk*.65;}else{legs.forEach(v=>{v.leg.rotation.x=THREE.MathUtils.damp(v.leg.rotation.x,0,9,dt);v.lower.rotation.x=THREE.MathUtils.damp(v.lower.rotation.x,0,9,dt);});}updateWorker(dt,now);updateCustomers(dt,now);serveCustomers(dt);pickupAccumulator+=dt;if(pickupAccumulator>.06){pickupAccumulator=0;updateAutomaticWork();}if(now-lastSave>5000){lastSave=now;saveGame();}}renderer.render(scene,camera);}
 requestAnimationFrame(animate);
