@@ -187,14 +187,14 @@ const customerQueue=[];
 const customerPalette=[0xf1b88e,0x9e674d,0xf0c7a2,0x8b5947,0xf2c3a0,0xc98563,0xe0a77d,0x9c6b54];
 const customerShirts=[0x78b9aa,0xf0a17e,0x8ca9df,0xe6b96f,0xc39ad8,0x8fc58b,0xe48da8,0x7bb8d0];
 const customerOrders=[
- {boxes:2,item:'cereal boxes',short:'2 CEREAL BOXES',dialogue:'Could I get two cereal boxes, please?'},
- {boxes:3,item:'snack boxes',short:'3 SNACK BOXES',dialogue:'Three snack boxes, please. My kids are waiting!'},
- {boxes:4,item:'juice cartons',short:'4 JUICE CARTONS',dialogue:'I need four juice cartons, please.'},
- {boxes:5,item:'grocery boxes',short:'5 GROCERY BOXES',dialogue:'Could you bring me five grocery boxes?'},
- {boxes:2,item:'cookie boxes',short:'2 COOKIE BOXES',dialogue:'Just two cookie boxes for me, please.'},
- {boxes:3,item:'milk cartons',short:'3 MILK CARTONS',dialogue:'May I have three milk cartons, please?'},
- {boxes:4,item:'toy boxes',short:'4 TOY BOXES',dialogue:'Four toy boxes, please. They are a gift!'},
- {boxes:5,item:'homeware boxes',short:'5 HOMEWARE BOXES',dialogue:'I need five homeware boxes today, please.'}
+ {boxes:6,item:'breakfast shop',short:'6 ITEMS · BREAKFAST',dialogue:'Hi! Could I get a few breakfast things, please?',items:[{type:'cereal',qty:2,label:'Cereal'},{type:'juice',qty:1,label:'Juice'},{type:'milk',qty:3,label:'Milk'}]},
+ {boxes:5,item:'snack shop',short:'5 ITEMS · SNACKS',dialogue:'Hello! I am having friends over. Could you help me?',items:[{type:'snacks',qty:2,label:'Snacks'},{type:'cookies',qty:1,label:'Cookies'},{type:'juice',qty:2,label:'Juice'}]},
+ {boxes:6,item:'family groceries',short:'6 ITEMS · GROCERIES',dialogue:'Could I have these for the family, please?',items:[{type:'milk',qty:2,label:'Milk'},{type:'bread',qty:2,label:'Bread'},{type:'cereal',qty:2,label:'Cereal'}]},
+ {boxes:4,item:'gift order',short:'4 ITEMS · GIFTS',dialogue:'I am picking up a little gift. These, please!',items:[{type:'gift',qty:1,label:'Gift'},{type:'toys',qty:2,label:'Toys'},{type:'cookies',qty:1,label:'Treat'}]},
+ {boxes:6,item:'refreshments',short:'6 ITEMS · DRINKS',dialogue:'It is a busy day! I need these refreshments.',items:[{type:'juice',qty:3,label:'Juice'},{type:'milk',qty:1,label:'Milk'},{type:'snacks',qty:2,label:'Snacks'}]},
+ {boxes:5,item:'treats',short:'5 ITEMS · TREATS',dialogue:'Could you get these treats for me? Thank you!',items:[{type:'cookies',qty:2,label:'Cookies'},{type:'cereal',qty:1,label:'Cereal'},{type:'snacks',qty:2,label:'Snacks'}]},
+ {boxes:4,item:'home supplies',short:'4 ITEMS · HOME',dialogue:'Just a few things for my home, please.',items:[{type:'home',qty:2,label:'Home'},{type:'bread',qty:1,label:'Bread'},{type:'gift',qty:1,label:'Gift'}]},
+ {boxes:5,item:'weekend shop',short:'5 ITEMS · WEEKEND',dialogue:'I am ready for the weekend! Can I get these?',items:[{type:'milk',qty:2,label:'Milk'},{type:'juice',qty:2,label:'Juice'},{type:'cookies',qty:1,label:'Cookies'}]}
 ];
 let customerSerial=0;
 function makePatienceMeter(){
@@ -258,6 +258,11 @@ for(let i=0;i<3;i++)addCustomer();
 // Tap a waiting customer to inspect their 3D face and hear their order.
 let selectedCustomer=null,buyerPreviewRenderer=null,buyerPreviewScene=null,buyerPreviewCamera=null;
 const buyerPanel=el('buyer-panel'),buyerDialogue=el('buyer-dialogue'),buyerOrder=el('buyer-order');
+const buyerItems=el('buyer-items');
+function renderBuyerItems(order){
+ if(!buyerItems)return;
+ buyerItems.innerHTML=order.items.map(item=>'<div class="buyer-item"><span class="product-art '+item.type+'"><i></i><b></b></span><span class="product-name">'+item.label+'</span><strong>×'+item.qty+'</strong></div>').join('');
+}
 function buildBuyerPreview(customer){
  const host=el('buyer-avatar');if(!host)return;
  const index=Math.abs(Number(customer.seed)||0)%6;
@@ -275,6 +280,7 @@ function openBuyerOrder(customer){
  const waitLine=customer.angry?'I have been waiting a while. Could you help me soon?':order.dialogue;
  if(buyerDialogue)buyerDialogue.textContent=waitLine;
  if(buyerOrder)buyerOrder.textContent=order.short+' · '+(customer.angry?'PLEASE HURRY':'READY WHEN YOU ARE');
+ renderBuyerItems(order);
  buyerPanel?.classList.add('open');buyerPanel?.setAttribute('aria-hidden','false');
  buildBuyerPreview(customer);
 }
