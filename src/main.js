@@ -322,7 +322,7 @@ async function startGame(){
  if(musicOn&&music){try{await music.play();}catch{}}
 }
 function confirmPlayerName(){
- const value=(nameField?.value||'').trim().replace(/\\s+/g,' ').slice(0,18);
+ const value=(nameField?.value||'').trim().replace(/\s+/g,' ').slice(0,18);
  if(!value){nameField?.focus();return;}
  playerName=value;try{localStorage.setItem(NAME_KEY,playerName);}catch{}
  if(welcome)welcome.textContent='WELCOME, '+playerName.toUpperCase();
